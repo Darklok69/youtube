@@ -1,0 +1,411 @@
+package com.vibeyoutube.player.data.repository
+
+import androidx.lifecycle.LiveData
+import androidx.paging.Pager
+import androidx.paging.PagingConfig
+import androidx.paging.PagingSource
+import androidx.paging.LoadParams
+import androidx.paging.LoadResult
+import androidx.paging.PagingState
+import androidx.paging.cachedIn
+import androidx.paging.flow
+import androidx.room.RawQuery
+import androidx.sqlite.db.SimpleSQLiteQuery
+import com.vibeyoutube.player.data.api.InnerTubeClient
+import com.vibeyoutube.player.data.api.Result
+import com.vibeyoutube.player.data.db.AppDatabase
+import com.vibeyoutube.player.data.db.VideoDao
+import com.vibeyoutube.player.data.model.*
+import com.vibeyoutube.player.sponsorblock.SponsorBlockClient
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import javax.inject.Inject
+import javax.inject.Singleton
+
+@Singleton
+class VideoRepository @Inject constructor(
+    private val database: AppDatabase,
+    private val innerTubeClient: InnerTubeClient,
+    private val sponsorBlockClient: SponsorBlockClient,
+    @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
+    @MainDispatcher private val mainDispatcher: CoroutineDispatcher
+) {
+
+    private val videoDao = database.videoDao()
+    private val historyDao = database.historyDao()
+    private val watchLaterDao = database.watchLaterDao()
+    private val likedVideoDao = database.likedVideoDao()
+    private val downloadDao = database.downloadDao()
+    private val sponsorSegmentDao = database.sponsorSegmentDao()
+    private val searchHistoryDao = database.searchHistoryDao()
+
+    // Cache for video details
+    private val videoDetailsCache = mutableMapOf<String, VideoDetails>()
+    private val MAX_CACHE_SIZE = 50
+
+    // ==================== VIDEO DETAILS ====================
+
+    suspend fun getVideoDetails(videoId: String, forceRefresh: Boolean = false): Result<VideoDetails> = withContext(ioDispatcher) {
+        if (!forceRefresh) {
+            videoDetailsCache[videoId]?.let { return@withContext Result.success(it) }
+        }
+
+        val playerResult = innerTubeClient.getPlayer(videoId)
+        if (playerResult.isSuccess) {
+            val details = playerResult.getOrThrow()
+
+            // Fetch sponsor segments in parallel
+            val sponsorResult = sponsorBlockClient.getSegments(videoId)
+            val finalDetails = if (sponsorResult.isSuccess) {
+                details.copy(comments = details.comments) // Sponsor segments handled separately
+            } else {
+                details
+            }
+
+            // Cache the result
+            if (videoDetailsCache.size >= MAX_CACHE_SIZE) {
+                val firstKey = videoDetailsCache.keys.firstOrNull()
+                firstKey?.let { videoDetailsCache.remove(it) }
+            }
+            videoDetailsCache[videoId] = finalDetails
+
+            // Cache video entity locally
+            cacheVideoEntity(finalDetails.video)
+
+            // Cache sponsor segments
+            sponsorResult.onSuccess { segments ->
+                cacheSponsorSegments(videoId, segments)
+            }
+
+            Result.success(finalDetails)
+        } else {
+            // Try to get from local cache
+            videoDao.getById(videoId)?.let { cached ->
+                Result.success(VideoDetails(
+                    video = cached.toVideo(),
+                    streams = emptyList(),
+                    audioStreams = emptyList(),
+                    captions = emptyList(),
+                    thumbnails = emptyList(),
+                    chapters = emptyList(),
+                    relatedVideos = emptyList(),
+                    comments = null
+                ))
+            } ?: Result.failure(playerResult.getOrNull()?.let { Exception("Video not found") } ?: Exception("Failed to load video"))
+        }
+    }
+
+    private suspend fun cacheVideoEntity(video: Video) {
+        videoDao.insert(VideoEntity(
+            id = video.id,
+            title = video.title,
+            channelId = video.channelId,
+            channelName = video.channelName,
+            channelAvatar = video.channelAvatar,
+            thumbnailUrl = video.thumbnailUrl,
+            duration = video.duration,
+            viewCount = video.viewCount,
+            publishedAt = video.publishedAt,
+            description = video.description,
+            isLive = video.isLive,
+            isShort = video.isShort,
+            category = video.category,
+            tags = kotlinx.serialization.json.Json.encodeToString(video.tags),
+            likeCount = video.likeCount,
+            dislikeCount = video.dislikeCount,
+            commentCount = video.commentCount,
+            allowsEmbedding = video.allowsEmbedding,
+            ageRestricted = video.ageRestricted,
+            isPrivate = video.isPrivate,
+            isUnlisted = video.isUnlisted,
+            isDownloaded = video.isDownloaded,
+            downloadPath = video.downloadPath,
+            downloadQuality = video.downloadQuality,
+            addedToWatchLater = video.addedToWatchLater,
+            isLiked = video.isLiked,
+            watchProgress = video.watchProgress,
+            lastWatchedAt = video.lastWatchedAt
+        ))
+    }
+
+    private suspend fun cacheSponsorSegments(videoId: String, segments: List<SponsorSegment>) {
+        val entities = segments.map { segment ->
+            SponsorSegmentEntity(
+                videoId = videoId,
+                segmentId = segment.segmentId,
+                startTime = segment.startTime,
+                endTime = segment.endTime,
+                category = segment.category,
+                votes = segment.votes,
+                locked = segment.locked,
+                hidden = segment.hidden,
+                shadowHidden = segment.shadowHidden,
+                userId = segment.userId,
+                uuid = segment.uuid,
+                submitted = segment.submitted
+            )
+        }
+        sponsorSegmentDao.insertAll(entities)
+    }
+
+    suspend fun getSponsorSegments(videoId: String): List<SponsorSegment> = withContext(ioDispatcher) {
+        val cached = sponsorSegmentDao.getByVideoId(videoId)
+        if (cached.isNotEmpty()) {
+            return@withContext cached.map { it.toSponsorSegment() }
+        }
+        // Fetch from API
+        sponsorBlockClient.getSegments(videoId).getOrNull() ?: emptyList()
+    }
+
+    private fun SponsorSegmentEntity.toSponsorSegment(): SponsorSegment = SponsorSegment(
+        segmentId = segmentId,
+        videoId = videoId,
+        startTime = startTime,
+        endTime = endTime,
+        category = category,
+        votes = votes,
+        locked = locked,
+        hidden = hidden,
+        shadowHidden = shadowHidden,
+        userId = userId,
+        uuid = uuid,
+        submitted = submitted
+    )
+
+    // ==================== SEARCH ====================
+
+    suspend fun search(query: String, pageToken: String? = null): Result<SearchResult> {
+        // Add to search history
+        searchHistoryDao.add(query, 0)
+        return innerTubeClient.search(query, pageToken)
+    }
+
+    suspend fun getSearchHistory(limit: Int = 10): List<String> = withContext(ioDispatcher) {
+        searchHistoryDao.getRecent(limit)
+    }
+
+    suspend fun removeSearchHistory(query: String) = withContext(ioDispatcher) {
+        searchHistoryDao.remove(query)
+    }
+
+    suspend fun clearSearchHistory() = withContext(ioDispatcher) {
+        searchHistoryDao.clearAll()
+    }
+
+    // ==================== HOME FEED ====================
+
+    suspend fun getHomeFeed(): Result<List<UiVideo>> = withContext(ioDispatcher) {
+        // Try to get trending/popular videos
+        innerTubeClient.search("", null).map { result ->
+            result.videos.take(20)
+        }
+    }
+
+    fun getTrendingPaged(): androidx.paging.Flow<androidx.paging.PagingData<UiVideo>> = Pager(
+        PagingConfig(pageSize = 20, enablePlaceholders = false)
+    ) {
+        object : PagingSource<Int, UiVideo>() {
+            override suspend fun load(params: LoadParams<Int>): LoadResult<Int, UiVideo> {
+                return try {
+                    val page = params.key ?: 1
+                    val result = innerTubeClient.search("trending", if (page > 1) "page=$page" else null).getOrThrow()
+                    LoadResult.Page(
+                        data = result.videos,
+                        prevKey = if (page == 1) null else page - 1,
+                        nextKey = if (result.videos.size < 20) null else page + 1
+                    )
+                } catch (e: Exception) {
+                    LoadResult.Error(e)
+                }
+            }
+
+            override fun getRefreshKey(state: PagingState<Int, UiVideo>): Int? {
+                return state.anchorPosition?.let { state.closestPageToPosition(it)?.prevKey?.plus(1) }
+            }
+        }
+    }.flow.cachedIn(mainDispatcher.asCoroutineScope())
+
+    fun getShortsPaged(): androidx.paging.Flow<androidx.paging.PagingData<UiVideo>> = Pager(
+        PagingConfig(pageSize = 20, enablePlaceholders = false)
+    ) {
+        object : PagingSource<Int, UiVideo>() {
+            override suspend fun load(params: LoadParams<Int>): LoadResult<Int, UiVideo> {
+                return try {
+                    val page = params.key ?: 1
+                    val result = innerTubeClient.search("#shorts", if (page > 1) "page=$page" else null).getOrThrow()
+                    val shorts = result.videos.filter { it.isShort }
+                    LoadResult.Page(
+                        data = shorts,
+                        prevKey = if (page == 1) null else page - 1,
+                        nextKey = if (shorts.size < 20) null else page + 1
+                    )
+                } catch (e: Exception) {
+                    LoadResult.Error(e)
+                }
+            }
+
+            override fun getRefreshKey(state: PagingState<Int, UiVideo>): Int? {
+                return state.anchorPosition?.let { state.closestPageToPosition(it)?.prevKey?.plus(1) }
+            }
+        }
+    }.flow.cachedIn(mainDispatcher.asCoroutineScope())
+
+    suspend fun getTrending(limit: Int = 20): Result<List<UiVideo>> = withContext(ioDispatcher) {
+        innerTubeClient.search("trending", null).map { it.videos.take(limit) }
+    }
+
+    suspend fun getShorts(limit: Int = 20): Result<List<UiVideo>> = withContext(ioDispatcher) {
+        // Search for shorts content
+        innerTubeClient.search("#shorts", null).map { it.videos.filter { it.isShort }.take(limit) }
+    }
+
+    suspend fun getRelatedVideos(videoId: String): Result<List<UiVideo>> = withContext(ioDispatcher) {
+        innerTubeClient.getNext(videoId)
+    }
+
+    // ==================== HISTORY ====================
+
+    suspend fun addToHistory(videoId: String, watchDuration: Long = 0, progress: Float = 0f) = withContext(ioDispatcher) {
+        historyDao.insert(HistoryEntity(videoId = videoId, watchDuration = watchDuration, progress = progress))
+        videoDao.updateWatchProgress(videoId, progress, System.currentTimeMillis())
+    }
+
+    fun getHistoryPaged(): androidx.paging.Flow<androidx.paging.PagingData<com.vibeyoutube.player.data.db.HistoryEntity>> = Pager(
+        PagingConfig(pageSize = 20, enablePlaceholders = false)
+    ) {
+        videoDao.getAllPaged(SimpleSQLiteQuery("SELECT * FROM history ORDER BY watchedAt DESC"))
+    }.flow.cachedIn(mainDispatcher.asCoroutineScope())
+
+    suspend fun removeFromHistory(videoId: String) = withContext(ioDispatcher) {
+        historyDao.removeFromHistory(videoId)
+    }
+
+    suspend fun clearHistory() = withContext(ioDispatcher) {
+        historyDao.clearAll()
+    }
+
+    // ==================== WATCH LATER ====================
+
+    suspend fun toggleWatchLater(videoId: String): Boolean = withContext(ioDispatcher) {
+        val isIn = watchLaterDao.isInWatchLater(videoId)
+        if (isIn) {
+            watchLaterDao.remove(videoId)
+            videoDao.updateWatchLater(videoId, false)
+        } else {
+            watchLaterDao.add(videoId)
+            videoDao.updateWatchLater(videoId, true)
+        }
+        !isIn
+    }
+
+    fun getWatchLaterPaged(): androidx.paging.Flow<androidx.paging.PagingData<com.vibeyoutube.player.data.db.WatchLaterEntity>> = Pager(
+        PagingConfig(pageSize = 20, enablePlaceholders = false)
+    ) {
+        watchLaterDao.getAllPaged(SimpleSQLiteQuery("SELECT * FROM watch_later ORDER BY addedAt DESC"))
+    }.flow.cachedIn(mainDispatcher.asCoroutineScope())
+
+    suspend fun isInWatchLater(videoId: String): Boolean = withContext(ioDispatcher) {
+        watchLaterDao.isInWatchLater(videoId)
+    }
+
+    // ==================== LIKED VIDEOS ====================
+
+    suspend fun toggleLike(videoId: String): Boolean = withContext(ioDispatcher) {
+        val isLiked = likedVideoDao.isLiked(videoId)
+        if (isLiked) {
+            likedVideoDao.remove(videoId)
+            videoDao.updateLiked(videoId, false)
+        } else {
+            likedVideoDao.add(videoId)
+            videoDao.updateLiked(videoId, true)
+        }
+        !isLiked
+    }
+
+    fun getLikedPaged(): androidx.paging.Flow<androidx.paging.PagingData<com.vibeyoutube.player.data.db.LikedVideoEntity>> = Pager(
+        PagingConfig(pageSize = 20, enablePlaceholders = false)
+    ) {
+        likedVideoDao.getAllPaged(SimpleSQLiteQuery("SELECT * FROM liked_videos ORDER BY likedAt DESC"))
+    }.flow.cachedIn(mainDispatcher.asCoroutineScope())
+
+    suspend fun isLiked(videoId: String): Boolean = withContext(ioDispatcher) {
+        likedVideoDao.isLiked(videoId)
+    }
+
+    // ==================== DOWNLOADS ====================
+
+    suspend fun startDownload(
+        videoId: String,
+        title: String,
+        thumbnailUrl: String,
+        channelName: String,
+        duration: Long,
+        quality: String,
+        filePath: String,
+        fileSize: Long,
+        isAudioOnly: Boolean = false
+    ) = withContext(ioDispatcher) {
+        downloadDao.insert(com.vibeyoutube.player.data.db.DownloadEntity(
+            videoId = videoId,
+            title = title,
+            thumbnailUrl = thumbnailUrl,
+            channelName = channelName,
+            duration = duration,
+            quality = quality,
+            filePath = filePath,
+            fileSize = fileSize,
+            isAudioOnly = isAudioOnly
+        ))
+    }
+
+    suspend fun updateDownloadProgress(videoId: String, status: Int, bytes: Long, error: String? = null) = withContext(ioDispatcher) {
+        downloadDao.updateProgress(videoId, status, bytes, error)
+        if (status == com.vibeyoutube.player.data.db.DownloadEntity.STATUS_COMPLETED) {
+            videoDao.updateDownloadStatus(videoId, true, downloadDao.getByVideoId(videoId)?.filePath, quality)
+        }
+    }
+
+    fun getActiveDownloads(): List<com.vibeyoutube.player.data.db.DownloadEntity> = withContext(ioDispatcher) {
+        downloadDao.getActive()
+    }
+
+    fun getCompletedDownloads(): List<com.vibeyoutube.player.data.db.DownloadEntity> = withContext(ioDispatcher) {
+        downloadDao.getCompleted()
+    }
+
+    fun getAllDownloadsPaged(): androidx.paging.Flow<androidx.paging.PagingData<com.vibeyoutube.player.data.db.DownloadEntity>> = Pager(
+        PagingConfig(pageSize = 20, enablePlaceholders = false)
+    ) {
+        downloadDao.getAllPaged(SimpleSQLiteQuery("SELECT * FROM downloads ORDER BY downloadedAt DESC"))
+    }.flow.cachedIn(mainDispatcher.asCoroutineScope())
+
+    suspend fun deleteDownload(videoId: String, deleteFile: Boolean = true) = withContext(ioDispatcher) {
+        val download = downloadDao.getByVideoId(videoId)
+        if (deleteFile && download != null) {
+            java.io.File(download.filePath).delete()
+        }
+        downloadDao.delete(videoId)
+        videoDao.updateDownloadStatus(videoId, false, null, null)
+    }
+
+    // ==================== CACHE MANAGEMENT ====================
+
+    suspend fun clearVideoCache() = withContext(ioDispatcher) {
+        videoDetailsCache.clear()
+        val threshold = System.currentTimeMillis() - (7 * 24 * 60 * 60 * 1000) // 7 days
+        videoDao.cleanupOldCache(threshold)
+        sponsorSegmentDao.cleanupOld(threshold)
+        historyDao.cleanupOld(threshold)
+    }
+
+    suspend fun getCacheSize(): Long = withContext(ioDispatcher) {
+        // Calculate approximate cache size
+        0L // TODO: Implement actual cache size calculation
+    }
+}

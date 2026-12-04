@@ -1,0 +1,285 @@
+package com.vibeyoutube.player.data.model
+
+import androidx.room.Entity
+import androidx.room.PrimaryKey
+import kotlinx.serialization.Serializable
+import java.io.Serializable
+
+@Serializable
+@Entity(tableName = "videos")
+data class Video(
+    @PrimaryKey val id: String,
+    val title: String,
+    val channelId: String,
+    val channelName: String,
+    val channelAvatar: String,
+    val thumbnailUrl: String,
+    val duration: Long, // in seconds
+    val viewCount: Long,
+    val publishedAt: Long, // timestamp
+    val description: String = "",
+    val isLive: Boolean = false,
+    val isShort: Boolean = false,
+    val category: String = "",
+    val tags: List<String> = emptyList(),
+    val likeCount: Long = 0,
+    val dislikeCount: Long = 0,
+    val commentCount: Long = 0,
+    val allowsEmbedding: Boolean = true,
+    val ageRestricted: Boolean = false,
+    val isPrivate: Boolean = false,
+    val isUnlisted: Boolean = false,
+    // Local fields
+    val isDownloaded: Boolean = false,
+    val downloadPath: String? = null,
+    val downloadQuality: String? = null,
+    val addedToWatchLater: Boolean = false,
+    val isLiked: Boolean = false,
+    val watchProgress: Float = 0f, // 0-1
+    val lastWatchedAt: Long = 0
+) : Serializable {
+
+    fun toUiModel(): UiVideo = UiVideo(
+        id = id,
+        title = title,
+        channelName = channelName,
+        channelAvatar = channelAvatar,
+        thumbnailUrl = thumbnailUrl,
+        duration = duration,
+        viewCount = viewCount,
+        publishedAt = publishedAt,
+        isLive = isLive,
+        isShort = isShort,
+        category = category
+    )
+}
+
+@Serializable
+data class UiVideo(
+    val id: String,
+    val title: String,
+    val channelName: String,
+    val channelAvatar: String,
+    val thumbnailUrl: String,
+    val duration: Long,
+    val viewCount: Long,
+    val publishedAt: Long,
+    val isLive: Boolean,
+    val isShort: Boolean,
+    val category: String
+) {
+    fun formatDuration(): String {
+        if (isLive) return "LIVE"
+        val hours = duration / 3600
+        val minutes = (duration % 3600) / 60
+        val seconds = duration % 60
+        return if (hours > 0) {
+            String.format("%d:%02d:%02d", hours, minutes, seconds)
+        } else {
+            String.format("%d:%02d", minutes, seconds)
+        }
+    }
+
+    fun formatViewCount(): String {
+        return when {
+            viewCount >= 1_000_000_000 -> String.format("%.1fB", viewCount / 1_000_000_000.0)
+            viewCount >= 1_000_000 -> String.format("%.1fM", viewCount / 1_000_000.0)
+            viewCount >= 1_000 -> String.format("%.1fK", viewCount / 1_000.0)
+            else -> viewCount.toString()
+        }
+    }
+
+    fun formatPublishedTime(): String {
+        val now = System.currentTimeMillis()
+        val diff = (now - publishedAt) / 1000 // seconds
+        return when {
+            diff < 60 -> "Just now"
+            diff < 3600 -> "${diff / 60}m ago"
+            diff < 86400 -> "${diff / 3600}h ago"
+            diff < 604800 -> "${diff / 86400}d ago"
+            diff < 2592000 -> "${diff / 604800}w ago"
+            diff < 31536000 -> "${diff / 2592000}mo ago"
+            else -> "${diff / 31536000}y ago"
+        }
+    }
+}
+
+@Serializable
+data class VideoStream(
+    val url: String,
+    val itag: Int,
+    val mimeType: String,
+    val quality: String,
+    val qualityLabel: String,
+    val width: Int,
+    val height: Int,
+    val bitrate: Long,
+    val fps: Int = 30,
+    val isAudioOnly: Boolean = false,
+    val isVideoOnly: Boolean = false,
+    val codec: String = "",
+    val container: String = "",
+    val contentLength: Long = 0,
+    val projectionType: String = "RECTANGULAR"
+) {
+    fun resolution(): String = "${width}x${height}"
+
+    fun formatBitrate(): String {
+        return when {
+            bitrate >= 1_000_000 -> String.format("%.1f Mbps", bitrate / 1_000_000.0)
+            bitrate >= 1_000 -> String.format("%.0f Kbps", bitrate / 1000.0)
+            else -> "${bitrate} bps"
+        }
+    }
+
+    fun estimatedSize(durationSeconds: Long): Long {
+        return (bitrate * durationSeconds / 8).toLong()
+    }
+
+    fun formatEstimatedSize(durationSeconds: Long): String {
+        val bytes = estimatedSize(durationSeconds)
+        return when {
+            bytes >= 1_000_000_000 -> String.format("%.1f GB", bytes / 1_000_000_000.0)
+            bytes >= 1_000_000 -> String.format("%.1f MB", bytes / 1_000_000.0)
+            bytes >= 1_000 -> String.format("%.0f KB", bytes / 1000.0)
+            else -> "${bytes} B"
+        }
+    }
+}
+
+@Serializable
+data class VideoDetails(
+    val video: Video,
+    val streams: List<VideoStream>,
+    val audioStreams: List<VideoStream>,
+    val captions: List<CaptionTrack>,
+    val thumbnails: List<Thumbnail>,
+    val chapters: List<Chapter>,
+    val relatedVideos: List<UiVideo>,
+    val comments: CommentSection?
+)
+
+@Serializable
+data class CaptionTrack(
+    val languageCode: String,
+    val languageName: String,
+    val isAutoGenerated: Boolean,
+    val url: String,
+    val kind: String = "captions"
+)
+
+@Serializable
+data class Thumbnail(
+    val url: String,
+    val width: Int,
+    val height: Int
+)
+
+@Serializable
+data class Chapter(
+    val title: String,
+    val startTime: Long,
+    val endTime: Long,
+    val thumbnailUrl: String
+)
+
+@Serializable
+data class CommentSection(
+    val comments: List<Comment>,
+    val totalCount: Long,
+    val continuationToken: String?
+)
+
+@Serializable
+data class Comment(
+    val id: String,
+    val author: CommentAuthor,
+    val content: String,
+    val likeCount: Long,
+    val replyCount: Long,
+    val publishedAt: Long,
+    val isPinned: Boolean,
+    val isHearted: Boolean,
+    val replies: List<Comment> = emptyList()
+)
+
+@Serializable
+data class CommentAuthor(
+    val channelId: String,
+    val name: String,
+    val avatarUrl: String,
+    val isVerified: Boolean
+)
+
+@Serializable
+data class Playlist(
+    val id: String,
+    val title: String,
+    val description: String,
+    val thumbnailUrl: String,
+    val channelId: String,
+    val channelName: String,
+    val videoCount: Int,
+    val viewCount: Long,
+    val publishedAt: Long,
+    val isPrivate: Boolean,
+    val videos: List<UiVideo> = emptyList()
+)
+
+@Serializable
+data class Channel(
+    val id: String,
+    val name: String,
+    val handle: String,
+    val avatarUrl: String,
+    val bannerUrl: String,
+    val description: String,
+    val subscriberCount: Long,
+    val videoCount: Long,
+    val viewCount: Long,
+    val isVerified: Boolean,
+    val badges: List<String> = emptyList(),
+    val featuredChannels: List<Channel> = emptyList()
+)
+
+@Serializable
+data class SearchResult(
+    val videos: List<UiVideo>,
+    val channels: List<Channel>,
+    val playlists: List<Playlist>,
+    val continuationToken: String?,
+    val estimatedResults: Long
+)
+
+@Serializable
+data class SponsorSegment(
+    val segmentId: String,
+    val videoId: String,
+    val startTime: Float,
+    val endTime: Float,
+    val category: String,
+    val votes: Int,
+    val locked: Int,
+    val hidden: Int,
+    val shadowHidden: Int,
+    val userId: String,
+    val uuid: String,
+    val submitted: String
+) {
+    val categoryDisplayName: String
+        get() = when (category) {
+            "sponsor" -> "Sponsor"
+            "intro" -> "Intro"
+            "outro" -> "Outro"
+            "selfpromo" -> "Self Promotion"
+            "interaction" -> "Interaction Reminder"
+            "music_offtopic" -> "Music Non-Music"
+            "preview" -> "Preview"
+            "filler" -> "Filler"
+            "chapter" -> "Chapter"
+            else -> category
+        }
+
+    val isSkippable: Boolean
+        get() = category in setOf("sponsor", "intro", "outro", "selfpromo", "interaction", "filler")
+}

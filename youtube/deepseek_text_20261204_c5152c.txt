@@ -1,0 +1,8 @@
+app/
+  build.gradle.kts
+  src/main/AndroidManifest.xml
+  src/main/java/com/example/ytlite/
+    MainActivity.kt
+    PlayerScreen.kt
+    InnerTube.kt
+    SearchScreen.kt

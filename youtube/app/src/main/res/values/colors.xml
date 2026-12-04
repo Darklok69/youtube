@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Primary Brand Colors (Vibe Purple/Blue Gradient) -->
+    <color name="primary">#FF7C4DFF</color>           <!-- Vibrant Purple -->
+    <color name="primary_container">#FFEDE7FF</color>
+    <color name="on_primary">#FFFFFFFF</color>
+    <color name="on_primary_container">#FF1F005A</color>
+
+    <color name="secondary">#FF00C9A7</color>          <!-- Teal Accent -->
+    <color name="secondary_container">#FFCCF8E8</color>
+    <color name="on_secondary">#FF00201A</color>
+    <color name="on_secondary_container">#FF00392F</color>
+
+    <color name="tertiary">#FFFF6B35</color>           <!-- Coral/Orange -->
+    <color name="tertiary_container">#FFFFE0D6</color>
+    <color name="on_tertiary">#FF3D1400</color>
+    <color name="on_tertiary_container">#FF59250E</color>
+
+    <!-- Surface & Background (Light Theme) -->
+    <color name="surface">#FFFFFFFF</color>
+    <color name="surface_variant">#FFF0F0F8</color>
+    <color name="background">#FFFAFAFC</color>
+    <color name="on_surface">#FF1A1B20</color>
+    <color name="on_surface_variant">#FF44464F</color>
+    <color name="on_background">#FF1A1B20</color>
+
+    <!-- Error Colors -->
+    <color name="error">#FFBA1A1A</color>
+    <color name="error_container">#FFFFDAD6</color>
+    <color name="on_error">#FFFFFFFF</color>
+    <color name="on_error_container">#FF410002</color>
+
+    <!-- Outline Colors -->
+    <color name="outline">#FF73747D</color>
+    <color name="outline_variant">#FFC4C5CE</color>
+
+    <!-- Inverse Colors -->
+    <color name="inverse_surface">#FF2E3035</color>
+    <color name="inverse_on_surface">#FFF0F0F8</color>
+    <color name="inverse_primary">#FFD0BCFF</color>
+
+    <!-- Scrim & Surface Tint -->
+    <color name="scrim">#FF000000</color>
+    <color name="surface_tint">#FF7C4DFF</color>
+
+    <!-- Glass Colors (Light Theme) -->
+    <color name="glass_surface">#E6FFFFFF</color>           <!-- 90% white -->
+    <color name="glass_surface_variant">#CCF0F0F8</color>  <!-- 80% surface variant -->
+    <color name="glass_border">#33FFFFFF</color>           <!-- 20% white -->
+    <color name="glass_highlight">#4DFFFFFF</color>        <!-- 30% white -->
+    <color name="glass_shadow">#1A000000</color>           <!-- 10% black -->
+    <color name="elevation_overlay">#FFFFFFFF</color>
+
+    <!-- Dark Theme Colors -->
+    <color name="dark_surface">#FF1C1C1E</color>
+    <color name="dark_surface_variant">#FF2C2C2E</color>
+    <color name="dark_background">#FF0E0E10</color>
+    <color name="dark_on_surface">#FFF0F0F8</color>
+    <color name="dark_on_surface_variant">#FFC4C5CE</color>
+    <color name="dark_on_background">#FFF0F0F8</color>
+
+    <color name="dark_outline">#FF8E8E93</color>
+    <color name="dark_outline_variant">#FF48484A</color>
+
+    <color name="dark_primary">#FFB39DFF</color>
+    <color name="dark_primary_container">#FF3A1F6E</color>
+    <color name="dark_on_primary">#FF1F005A</color>
+    <color name="dark_on_primary_container">#FFEDE7FF</color>
+
+    <color name="dark_secondary">#FF80F0D9</color>
+    <color name="dark_secondary_container">#FF003D33</color>
+    <color name="dark_on_secondary">#FF00201A</color>
+    <color name="dark_on_secondary_container">#FFCCF8E8</color>
+
+    <color name="dark_tertiary">#FFFFB39D</color>
+    <color name="dark_tertiary_container">#FF5C2600</color>
+    <color name="dark_on_tertiary">#FF3D1400</color>
+    <color name="dark_on_tertiary_container">#FFFFE0D6</color>
+
+    <!-- Glass Colors (Dark Theme) -->
+    <color name="glass_surface_dark">#BF1C1C1E</color>      <!-- 75% surface -->
+    <color name="glass_surface_variant_dark">#992C2C2E</color>  <!-- 60% surface variant -->
+    <color name="glass_border_dark">#4DFFFFFF</color>       <!-- 30% white -->
+    <color name="glass_highlight_dark">#26FFFFFF</color>    <!-- 15% white -->
+    <color name="glass_shadow_dark">#4D000000</color>       <!-- 30% black -->
+    <color name="elevation_overlay_dark">#12FFFFFF</color>  <!-- 7% white -->
+
+    <!-- AMOLED Black Theme -->
+    <color name="amoled_black">#FF000000</color>
+    <color name="amoled_surface">#FF0A0A0A</color>
+    <color name="amoled_surface_variant">#FF141414</color>
+
+    <color name="glass_surface_amoled">#BF0A0A0A</color>
+    <color name="glass_surface_variant_amoled">#99141414</color>
+    <color name="glass_border_amoled">#33FFFFFF</color>
+    <color name="glass_highlight_amoled">#1AFFFFFF</color>
+    <color name="glass_shadow_amoled">#66000000</color>
+
+    <!-- Semantic Colors -->
+    <color name="success">#FF00C853</color>
+    <color name="warning">#FFFFB300</color>
+    <color name="info">#FF2979FF</color>
+
+    <!-- Video Player Colors -->
+    <color name="player_overlay_start">#CC000000</color>
+    <color name="player_overlay_end">#00000000</color>
+    <color name="player_progress_bg">#4DFFFFFF</color>
+    <color name="player_progress_buffered">#4DFFFFFF</color>
+    <color name="player_progress_played">#FFFFFFFF</color>
+    <color name="player_controller_bg">#BF000000</color>
+
+    <!-- Bottom Navigation -->
+    <color name="bottom_nav_icon_color">#FF7C4DFF</color>
+    <color name="bottom_nav_text_color">#FF7C4DFF</color>
+
+    <!-- Divider -->
+    <color name="divider_light">#1A000000</color>
+    <color name="divider_dark">#1AFFFFFF</color>
+
+    <!-- Ripple -->
+    <color name="ripple_light">#1F7C4DFF</color>
+    <color name="ripple_dark">#1FB39DFF</color>
+
+    <!-- Placeholder -->
+    <color name="placeholder_light">#FFE0E0E8</color>
+    <color name="placeholder_dark">#FF3A3A3C</color>
+</resources>
