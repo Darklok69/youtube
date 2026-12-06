@@ -5,4 +5,11 @@
     <attr name="glassBorder" format="color" />
     <attr name="glassHighlight" format="color" />
     <attr name="glassShadow" format="color" />
+    <!-- Material 3 XML theme attributes used by Material Components resources. -->
+    <attr name="colorBackground" format="color" />
+    <attr name="colorInverseSurface" format="color" />
+    <attr name="colorInverseOnSurface" format="color" />
+    <attr name="colorInversePrimary" format="color" />
+    <attr name="colorScrim" format="color" />
+    <attr name="colorSurfaceTint" format="color" />
 </resources>
