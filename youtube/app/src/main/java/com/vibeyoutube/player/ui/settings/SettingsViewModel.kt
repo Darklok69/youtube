@@ -1,154 +1,129 @@
 package com.vibeyoutube.player.ui.settings
 
+import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
-import androidx.datastore.preferences.core.PreferencesKeys
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
-import androidx.datastore.preferences.core.mutations
-import androidx.datastore.preferences.rxjava3.RxDataStore
+import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.core.floatPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.vibeyoutube.player.data.repository.VideoRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
-import io.reactivex.rxjava3.core.Completable
-import io.reactivex.rxjava3.core.Flowable
-import io.reactivex.rxjava3.core.Single
-import io.reactivex.rxjava3.schedulers.Schedulers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
-    private val dataStore: RxDataStore<Preferences>,
+    private val dataStore: DataStore<Preferences>,
     private val videoRepository: VideoRepository
 ) : ViewModel() {
 
-    // Preferences keys
-    private val THEME_KEY = PreferencesKeys.string("theme")
-    private val GLASS_INTENSITY_KEY = PreferencesKeys.float("glass_intensity")
-    private val DEFAULT_QUALITY_KEY = PreferencesKeys.string("default_quality")
-    private val AUTO_PLAY_KEY = PreferencesKeys.boolean("auto_play")
-    private val PIP_ENABLED_KEY = PreferencesKeys.boolean("pip_enabled")
-    private val BACKGROUND_PLAY_KEY = PreferencesKeys.boolean("background_play")
-    private val SPONSORBLOCK_ENABLED_KEY = PreferencesKeys.boolean("sponsorblock_enabled")
-    private val SPONSORBLOCK_CATEGORIES_KEY = PreferencesKeys.stringSet("sponsorblock_categories")
-    private val DATA_SAVER_KEY = PreferencesKeys.boolean("data_saver")
-    private val PRELOAD_VIDEOS_KEY = PreferencesKeys.boolean("preload_videos")
-    private val REDUCED_MOTION_KEY = PreferencesKeys.boolean("reduced_motion")
-    private val LANGUAGE_KEY = PreferencesKeys.string("language")
-    private val REGION_KEY = PreferencesKeys.string("region")
+    private val themeKey = stringPreferencesKey("theme")
+    private val glassIntensityKey = floatPreferencesKey("glass_intensity")
+    private val defaultQualityKey = stringPreferencesKey("default_quality")
+    private val autoPlayKey = booleanPreferencesKey("auto_play")
+    private val pipEnabledKey = booleanPreferencesKey("pip_enabled")
+    private val backgroundPlayKey = booleanPreferencesKey("background_play")
+    private val sponsorBlockEnabledKey = booleanPreferencesKey("sponsorblock_enabled")
+    private val sponsorBlockCategoriesKey = stringSetPreferencesKey("sponsorblock_categories")
+    private val dataSaverKey = booleanPreferencesKey("data_saver")
+    private val preloadVideosKey = booleanPreferencesKey("preload_videos")
+    private val reducedMotionKey = booleanPreferencesKey("reduced_motion")
+    private val languageKey = stringPreferencesKey("language")
+    private val regionKey = stringPreferencesKey("region")
 
-    // Default values
-    private val DEFAULT_THEME = "system"
-    private val DEFAULT_GLASS_INTENSITY = 0.8f
-    private val DEFAULT_QUALITY = "auto"
-    private val DEFAULT_AUTO_PLAY = true
-    private val DEFAULT_PIP_ENABLED = true
-    private val DEFAULT_BACKGROUND_PLAY = true
-    private val DEFAULT_SPONSORBLOCK_ENABLED = true
-    private val DEFAULT_SPONSORBLOCK_CATEGORIES = setOf("sponsor", "intro", "outro", "selfpromo", "interaction", "filler")
-    private val DEFAULT_DATA_SAVER = false
-    private val DEFAULT_PRELOAD_VIDEOS = true
-    private val DEFAULT_REDUCED_MOTION = false
-    private val DEFAULT_LANGUAGE = "en"
-    private val DEFAULT_REGION = "US"
-
-    // Settings state
-    private val _settings = mutableStateOf(SettingsState())
+    private val _settings = MutableStateFlow(SettingsState())
     val settings: StateFlow<SettingsState> = _settings
 
     init {
-        loadSettings()
-    }
-
-    private fun loadSettings() {
         viewModelScope.launch {
-            val prefs = dataStore.data.firstOrNull()
-            if (prefs != null) {
-                _settings.value = SettingsState(
-                    theme = prefs[THEME_KEY] ?: DEFAULT_THEME,
-                    glassIntensity = prefs[GLASS_INTENSITY_KEY] ?: DEFAULT_GLASS_INTENSITY,
-                    defaultQuality = prefs[DEFAULT_QUALITY_KEY] ?: DEFAULT_QUALITY,
-                    autoPlay = prefs[AUTO_PLAY_KEY] ?: DEFAULT_AUTO_PLAY,
-                    pipEnabled = prefs[PIP_ENABLED_KEY] ?: DEFAULT_PIP_ENABLED,
-                    backgroundPlay = prefs[BACKGROUND_PLAY_KEY] ?: DEFAULT_BACKGROUND_PLAY,
-                    sponsorBlockEnabled = prefs[SPONSORBLOCK_ENABLED_KEY] ?: DEFAULT_SPONSORBLOCK_ENABLED,
-                    sponsorBlockCategories = prefs[SPONSORBLOCK_CATEGORIES_KEY]?.toSet() ?: DEFAULT_SPONSORBLOCK_CATEGORIES,
-                    dataSaver = prefs[DATA_SAVER_KEY] ?: DEFAULT_DATA_SAVER,
-                    preloadVideos = prefs[PRELOAD_VIDEOS_KEY] ?: DEFAULT_PRELOAD_VIDEOS,
-                    reducedMotion = prefs[REDUCED_MOTION_KEY] ?: DEFAULT_REDUCED_MOTION,
-                    language = prefs[LANGUAGE_KEY] ?: DEFAULT_LANGUAGE,
-                    region = prefs[REGION_KEY] ?: DEFAULT_REGION
-                )
-            }
+            dataStore.data
+                .catch { emit(emptyPreferences()) }
+                .collect { preferences ->
+                    _settings.value = SettingsState(
+                        theme = preferences[themeKey] ?: "system",
+                        glassIntensity = preferences[glassIntensityKey] ?: 0.8f,
+                        defaultQuality = preferences[defaultQualityKey] ?: "auto",
+                        autoPlay = preferences[autoPlayKey] ?: true,
+                        pipEnabled = preferences[pipEnabledKey] ?: true,
+                        backgroundPlay = preferences[backgroundPlayKey] ?: true,
+                        sponsorBlockEnabled = preferences[sponsorBlockEnabledKey] ?: true,
+                        sponsorBlockCategories = preferences[sponsorBlockCategoriesKey]
+                            ?: setOf("sponsor", "intro", "outro", "selfpromo", "interaction", "filler"),
+                        dataSaver = preferences[dataSaverKey] ?: false,
+                        preloadVideos = preferences[preloadVideosKey] ?: true,
+                        reducedMotion = preferences[reducedMotionKey] ?: false,
+                        language = preferences[languageKey] ?: "en",
+                        region = preferences[regionKey] ?: "US"
+                    )
+                }
         }
     }
 
-    fun updateTheme(theme: String) {
-        updateSetting(THEME_KEY, theme) { _settings.value = _settings.value.copy(theme = theme) }
-    }
-
-    fun updateGlassIntensity(intensity: Float) {
-        updateSetting(GLASS_INTENSITY_KEY, intensity) { _settings.value = _settings.value.copy(glassIntensity = intensity) }
-    }
-
-    fun updateDefaultQuality(quality: String) {
-        updateSetting(DEFAULT_QUALITY_KEY, quality) { _settings.value = _settings.value.copy(defaultQuality = quality) }
-    }
-
-    fun updateAutoPlay(enabled: Boolean) {
-        updateSetting(AUTO_PLAY_KEY, enabled) { _settings.value = _settings.value.copy(autoPlay = enabled) }
-    }
-
-    fun updatePipEnabled(enabled: Boolean) {
-        updateSetting(PIP_ENABLED_KEY, enabled) { _settings.value = _settings.value.copy(pipEnabled = enabled) }
-    }
-
-    fun updateBackgroundPlay(enabled: Boolean) {
-        updateSetting(BACKGROUND_PLAY_KEY, enabled) { _settings.value = _settings.value.copy(backgroundPlay = enabled) }
-    }
-
-    fun updateSponsorBlockEnabled(enabled: Boolean) {
-        updateSetting(SPONSORBLOCK_ENABLED_KEY, enabled) { _settings.value = _settings.value.copy(sponsorBlockEnabled = enabled) }
-    }
-
-    fun updateSponsorBlockCategories(categories: Set<String>) {
-        updateSetting(SPONSORBLOCK_CATEGORIES_KEY, categories) { _settings.value = _settings.value.copy(sponsorBlockCategories = categories) }
-    }
-
-    fun updateDataSaver(enabled: Boolean) {
-        updateSetting(DATA_SAVER_KEY, enabled) { _settings.value = _settings.value.copy(dataSaver = enabled) }
-    }
-
-    fun updatePreloadVideos(enabled: Boolean) {
-        updateSetting(PRELOAD_VIDEOS_KEY, enabled) { _settings.value = _settings.value.copy(preloadVideos = enabled) }
-    }
-
-    fun updateReducedMotion(enabled: Boolean) {
-        updateSetting(REDUCED_MOTION_KEY, enabled) { _settings.value = _settings.value.copy(reducedMotion = enabled) }
-    }
-
-    fun updateLanguage(language: String) {
-        updateSetting(LANGUAGE_KEY, language) { _settings.value = _settings.value.copy(language = language) }
-    }
-
-    fun updateRegion(region: String) {
-        updateSetting(REGION_KEY, region) { _settings.value = _settings.value.copy(region = region) }
-    }
-
-    private fun <T> updateSetting(key: PreferencesKeys<T>, value: T, onUpdate: () -> Unit) {
+    private fun <T> updateSetting(
+        key: Preferences.Key<T>,
+        value: T,
+        transform: (SettingsState) -> SettingsState
+    ) {
         viewModelScope.launch {
-            dataStore.updateDataAsync { prefs ->
-                prefs.toMutablePreferences().apply { put(key, value) }
-            }.await()
-            onUpdate()
+            dataStore.edit { preferences -> preferences[key] = value }
+            _settings.value = transform(_settings.value)
         }
     }
 
-    suspend fun clearCache() {
-        videoRepository.clearVideoCache()
+    fun updateTheme(theme: String) =
+        updateSetting(themeKey, theme) { it.copy(theme = theme) }
+
+    fun updateGlassIntensity(intensity: Float) =
+        updateSetting(glassIntensityKey, intensity) { it.copy(glassIntensity = intensity) }
+
+    fun updateDefaultQuality(quality: String) =
+        updateSetting(defaultQualityKey, quality) { it.copy(defaultQuality = quality) }
+
+    fun updateAutoPlay(enabled: Boolean) =
+        updateSetting(autoPlayKey, enabled) { it.copy(autoPlay = enabled) }
+
+    fun updatePipEnabled(enabled: Boolean) =
+        updateSetting(pipEnabledKey, enabled) { it.copy(pipEnabled = enabled) }
+
+    fun updateBackgroundPlay(enabled: Boolean) =
+        updateSetting(backgroundPlayKey, enabled) { it.copy(backgroundPlay = enabled) }
+
+    fun updateSponsorBlockEnabled(enabled: Boolean) =
+        updateSetting(sponsorBlockEnabledKey, enabled) { it.copy(sponsorBlockEnabled = enabled) }
+
+    fun updateSponsorBlockCategories(categories: Set<String>) =
+        updateSetting(sponsorBlockCategoriesKey, categories) {
+            it.copy(sponsorBlockCategories = categories)
+        }
+
+    fun updateDataSaver(enabled: Boolean) =
+        updateSetting(dataSaverKey, enabled) { it.copy(dataSaver = enabled) }
+
+    fun updatePreloadVideos(enabled: Boolean) =
+        updateSetting(preloadVideosKey, enabled) { it.copy(preloadVideos = enabled) }
+
+    fun updateReducedMotion(enabled: Boolean) =
+        updateSetting(reducedMotionKey, enabled) { it.copy(reducedMotion = enabled) }
+
+    fun updateLanguage(language: String) =
+        updateSetting(languageKey, language) { it.copy(language = language) }
+
+    fun updateRegion(region: String) =
+        updateSetting(regionKey, region) { it.copy(region = region) }
+
+    fun clearCache() {
+        viewModelScope.launch { videoRepository.clearVideoCache() }
     }
 
-    suspend fun clearHistory() {
-        videoRepository.clearHistory()
+    fun clearHistory() {
+        viewModelScope.launch { videoRepository.clearHistory() }
     }
 
     data class SettingsState(
@@ -159,7 +134,8 @@ class SettingsViewModel @Inject constructor(
         val pipEnabled: Boolean = true,
         val backgroundPlay: Boolean = true,
         val sponsorBlockEnabled: Boolean = true,
-        val sponsorBlockCategories: Set<String> = setOf("sponsor", "intro", "outro", "selfpromo", "interaction", "filler"),
+        val sponsorBlockCategories: Set<String> =
+            setOf("sponsor", "intro", "outro", "selfpromo", "interaction", "filler"),
         val dataSaver: Boolean = false,
         val preloadVideos: Boolean = true,
         val reducedMotion: Boolean = false,

@@ -1,5 +1,7 @@
 package com.vibeyoutube.player.sponsorblock
 
+import com.vibeyoutube.player.di.IoDispatcher
+
 import com.vibeyoutube.player.data.model.SponsorSegment
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext

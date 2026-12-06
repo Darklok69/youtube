@@ -15,13 +15,15 @@ import com.google.android.exoplayer2.upstream.cache.Cache
 import com.google.android.exoplayer2.upstream.cache.CacheDataSource
 import com.google.android.exoplayer2.upstream.cache.LeastRecentlyUsedCacheEvictor
 import com.google.android.exoplayer2.upstream.cache.SimpleCache
-import com.vibeyoutube.player.data.AppDatabase
+import com.vibeyoutube.player.data.db.AppDatabase
 import com.vibeyoutube.player.data.repository.VideoRepository
 import com.vibeyoutube.player.di.AppModule
 import com.vibeyoutube.player.sponsorblock.SponsorBlockClient
 import dagger.hilt.android.HiltAndroidApp
+import dagger.hilt.EntryPoint
+import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
-import dagger.hilt.android.scopes.ActivityRetainedScoped
+import dagger.hilt.components.SingletonComponent
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -43,8 +45,8 @@ class VibeYouTubeApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         instance = this
-        initializeCaches()
         initializeDatabaseProvider()
+        initializeCaches()
         // Pre-warm ExoPlayer
         ExoPlayer.Builder(this).build().release()
     }
@@ -106,8 +108,7 @@ class VibeYouTubeApplication : Application() {
 
 // Hilt Entry Point for manual injection where needed
 @EntryPoint
-@ActivityRetainedScoped
-@InstallIn(ActivityRetainedComponent::class)
+@InstallIn(SingletonComponent::class)
 interface AppEntryPoint {
     fun videoRepository(): VideoRepository
     fun appDatabase(): AppDatabase

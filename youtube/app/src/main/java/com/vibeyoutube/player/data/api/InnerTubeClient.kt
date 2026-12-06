@@ -1,5 +1,7 @@
 package com.vibeyoutube.player.data.api
 
+import com.vibeyoutube.player.di.IoDispatcher
+
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
 import com.vibeyoutube.player.data.model.*

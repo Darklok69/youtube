@@ -1,5 +1,7 @@
 package com.vibeyoutube.player.download
 
+import com.vibeyoutube.player.di.IoDispatcher
+
 import android.app.DownloadManager
 import android.content.Context
 import android.net.Uri
