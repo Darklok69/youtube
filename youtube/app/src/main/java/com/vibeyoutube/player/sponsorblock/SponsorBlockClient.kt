@@ -50,7 +50,7 @@ class SponsorBlockClient @Inject constructor(
                 }
                 val body = resp.body?.string() ?: "[]"
                 val segments = json.decodeFromString<List<SponsorSegment>>(body)
-                Result.success(segments.filter { it.votes > 0 && it.hidden != true && it.shadowHidden != true })
+                Result.success(segments.filter { it.votes > 0 && it.hidden == 0 && it.shadowHidden == 0 })
             }
         } catch (e: Exception) {
             Result.failure(e)
