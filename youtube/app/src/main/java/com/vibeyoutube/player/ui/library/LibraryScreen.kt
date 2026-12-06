@@ -1,5 +1,8 @@
 package com.vibeyoutube.player.ui.library
 
+import com.vibeyoutube.player.ui.theme.Typography
+import androidx.compose.material3.MaterialTheme
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,7 +17,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -28,11 +31,11 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.vibeyoutube.player.R
 import com.vibeyoutube.player.data.model.UiVideo
-import com.vibeyoutube.player.ui.components.GlassComponents.GlassCard
-import com.vibeyoutube.player.ui.components.GlassComponents.GlassIconButton
-import com.vibeyoutube.player.ui.components.GlassComponents.GlassShimmer
-import com.vibeyoutube.player.ui.components.GlassComponents.GlassSurface
-import com.vibeyoutube.player.ui.components.GlassComponents.GlassElevation
+import com.vibeyoutube.player.ui.components.GlassCard
+import com.vibeyoutube.player.ui.components.GlassIconButton
+import com.vibeyoutube.player.ui.components.GlassShimmer
+import com.vibeyoutube.player.ui.components.GlassSurface
+import com.vibeyoutube.player.ui.components.GlassElevation
 import com.vibeyoutube.player.ui.theme.VibeYouTubeTheme
 import kotlinx.coroutines.launch
 
@@ -54,8 +57,8 @@ fun LibraryScreen(
                 .padding(16.dp, 16.dp, 16.dp, 0.dp)
         ) {
             Column {
-                Text("Library", style = VibeYouTubeTheme.typography.headlineMedium, color = VibeYouTubeTheme.colors.onSurface)
-                Text("Your videos, playlists, and history", style = VibeYouTubeTheme.typography.bodySmall, color = VibeYouTubeTheme.colors.onSurfaceVariant)
+                Text("Library", style = Typography.headlineMedium, color = MaterialTheme.colorScheme.onSurface)
+                Text("Your videos, playlists, and history", style = Typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
 
@@ -111,8 +114,8 @@ fun LibraryTabRow(
             ) {
                 Text(
                     text = label,
-                    style = VibeYouTubeTheme.typography.labelMedium,
-                    color = if (isSelected) VibeYouTubeTheme.colors.primary else VibeYouTubeTheme.colors.onSurfaceVariant,
+                    style = Typography.labelMedium,
+                    color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp).fillMaxSize().align(Alignment.Center)
                 )
             }
@@ -132,10 +135,10 @@ fun HistoryTab(onVideoClick: (UiVideo) -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            Icon(painterResource(id = R.drawable.ic_history), contentDescription = "History", tint = VibeYouTubeTheme.colors.onSurfaceVariant, modifier = Modifier.size(64.dp))
+            Icon(painterResource(id = R.drawable.ic_history), contentDescription = "History", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(64.dp))
             androidx.compose.foundation.layout.Spacer(modifier = Modifier.padding(16.dp))
-            Text("Watch History", style = VibeYouTubeTheme.typography.titleLarge, color = VibeYouTubeTheme.colors.onSurface)
-            Text("Your watch history will appear here", style = VibeYouTubeTheme.typography.bodyMedium, color = VibeYouTubeTheme.colors.onSurfaceVariant)
+            Text("Watch History", style = Typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
+            Text("Your watch history will appear here", style = Typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -151,10 +154,10 @@ fun WatchLaterTab(onVideoClick: (UiVideo) -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            Icon(painterResource(id = R.drawable.ic_watch_later), contentDescription = "Watch Later", tint = VibeYouTubeTheme.colors.onSurfaceVariant, modifier = Modifier.size(64.dp))
+            Icon(painterResource(id = R.drawable.ic_watch_later), contentDescription = "Watch Later", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(64.dp))
             androidx.compose.foundation.layout.Spacer(modifier = Modifier.padding(16.dp))
-            Text("Watch Later", style = VibeYouTubeTheme.typography.titleLarge, color = VibeYouTubeTheme.colors.onSurface)
-            Text("Save videos to watch later", style = VibeYouTubeTheme.typography.bodyMedium, color = VibeYouTubeTheme.colors.onSurfaceVariant)
+            Text("Watch Later", style = Typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
+            Text("Save videos to watch later", style = Typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -170,10 +173,10 @@ fun LikedVideosTab(onVideoClick: (UiVideo) -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            Icon(painterResource(id = R.drawable.ic_thumb_up), contentDescription = "Liked", tint = VibeYouTubeTheme.colors.onSurfaceVariant, modifier = Modifier.size(64.dp))
+            Icon(painterResource(id = R.drawable.ic_thumb_up), contentDescription = "Liked", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(64.dp))
             androidx.compose.foundation.layout.Spacer(modifier = Modifier.padding(16.dp))
-            Text("Liked videos", style = VibeYouTubeTheme.typography.titleLarge, color = VibeYouTubeTheme.colors.onSurface)
-            Text("Your liked videos will appear here", style = VibeYouTubeTheme.typography.bodyMedium, color = VibeYouTubeTheme.colors.onSurfaceVariant)
+            Text("Liked videos", style = Typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
+            Text("Your liked videos will appear here", style = Typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -189,10 +192,10 @@ fun DownloadsTab(onVideoClick: (UiVideo) -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            Icon(painterResource(id = R.drawable.ic_download), contentDescription = "Downloads", tint = VibeYouTubeTheme.colors.onSurfaceVariant, modifier = Modifier.size(64.dp))
+            Icon(painterResource(id = R.drawable.ic_download), contentDescription = "Downloads", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(64.dp))
             androidx.compose.foundation.layout.Spacer(modifier = Modifier.padding(16.dp))
-            Text("Downloads", style = VibeYouTubeTheme.typography.titleLarge, color = VibeYouTubeTheme.colors.onSurface)
-            Text("Your offline videos will appear here", style = VibeYouTubeTheme.typography.bodyMedium, color = VibeYouTubeTheme.colors.onSurfaceVariant)
+            Text("Downloads", style = Typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
+            Text("Your offline videos will appear here", style = Typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -208,10 +211,10 @@ fun PlaylistsTab() {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            Icon(painterResource(id = R.drawable.ic_playlist_play), contentDescription = "Playlists", tint = VibeYouTubeTheme.colors.onSurfaceVariant, modifier = Modifier.size(64.dp))
+            Icon(painterResource(id = R.drawable.ic_playlist_play), contentDescription = "Playlists", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(64.dp))
             androidx.compose.foundation.layout.Spacer(modifier = Modifier.padding(16.dp))
-            Text("Playlists", style = VibeYouTubeTheme.typography.titleLarge, color = VibeYouTubeTheme.colors.onSurface)
-            Text("Create and manage playlists", style = VibeYouTubeTheme.typography.bodyMedium, color = VibeYouTubeTheme.colors.onSurfaceVariant)
+            Text("Playlists", style = Typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
+            Text("Create and manage playlists", style = Typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

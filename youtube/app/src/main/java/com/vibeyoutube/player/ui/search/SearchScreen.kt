@@ -1,5 +1,8 @@
 package com.vibeyoutube.player.ui.search
 
+import com.vibeyoutube.player.ui.theme.Typography
+import androidx.compose.material3.MaterialTheme
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,7 +20,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -39,12 +42,12 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.vibeyoutube.player.R
 import com.vibeyoutube.player.data.model.UiVideo
-import com.vibeyoutube.player.ui.components.GlassComponents.GlassCard
-import com.vibeyoutube.player.ui.components.GlassComponents.GlassIconButton
-import com.vibeyoutube.player.ui.components.GlassComponents.GlassShimmer
-import com.vibeyoutube.player.ui.components.GlassComponents.GlassSurface
-import com.vibeyoutube.player.ui.components.GlassComponents.GlassTextField
-import com.vibeyoutube.player.ui.components.GlassComponents.GlassElevation
+import com.vibeyoutube.player.ui.components.GlassCard
+import com.vibeyoutube.player.ui.components.GlassIconButton
+import com.vibeyoutube.player.ui.components.GlassShimmer
+import com.vibeyoutube.player.ui.components.GlassSurface
+import com.vibeyoutube.player.ui.components.GlassTextField
+import com.vibeyoutube.player.ui.components.GlassElevation
 import com.vibeyoutube.player.ui.home.VideoCard
 import com.vibeyoutube.player.ui.theme.VibeYouTubeTheme
 import kotlinx.coroutines.launch
@@ -138,7 +141,7 @@ fun SearchBar(
         verticalAlignment = Alignment.CenterVertically
     ) {
         GlassIconButton(onClick = onBackClick) {
-            Icon(painterResource(id = R.drawable.ic_arrow_back), contentDescription = "Back", tint = VibeYouTubeTheme.colors.onSurface)
+            Icon(painterResource(id = R.drawable.ic_arrow_back), contentDescription = "Back", tint = MaterialTheme.colorScheme.onSurface)
         }
 
         GlassTextField(
@@ -156,12 +159,12 @@ fun SearchBar(
                 },
             placeholder = "Search videos, channels, playlists…",
             leadingIcon = {
-                Icon(painterResource(id = R.drawable.ic_search), contentDescription = "Search", tint = VibeYouTubeTheme.colors.onSurfaceVariant)
+                Icon(painterResource(id = R.drawable.ic_search), contentDescription = "Search", tint = MaterialTheme.colorScheme.onSurfaceVariant)
             },
             trailingIcon = {
                 if (searchText.value.isNotBlank()) {
                     GlassIconButton(onClick = { searchText.value = "" }) {
-                        Icon(painterResource(id = R.drawable.ic_close), contentDescription = "Clear", tint = VibeYouTubeTheme.colors.onSurfaceVariant)
+                        Icon(painterResource(id = R.drawable.ic_close), contentDescription = "Clear", tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             },
@@ -184,8 +187,8 @@ fun SearchResultsList(
     Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(
             text = "${videos.size} results",
-            style = VibeYouTubeTheme.typography.bodyMedium,
-            color = VibeYouTubeTheme.colors.onSurfaceVariant
+            style = Typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
         androidx.compose.foundation.lazy.LazyColumn(
@@ -245,8 +248,8 @@ fun SearchResultCard(
                     ) {
                         Text(
                             text = video.formatDuration(),
-                            style = VibeYouTubeTheme.typography.labelSmall,
-                            color = VibeYouTubeTheme.colors.onSurface
+                            style = Typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                     }
                 }
@@ -263,24 +266,24 @@ fun SearchResultCard(
             ) {
                 Text(
                     text = video.title,
-                    style = VibeYouTubeTheme.typography.titleMedium,
-                    color = VibeYouTubeTheme.colors.onSurface,
+                    style = Typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
 
                 Text(
                     text = video.channelName,
-                    style = VibeYouTubeTheme.typography.bodySmall,
-                    color = VibeYouTubeTheme.colors.onSurfaceVariant,
+                    style = Typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
 
                 Text(
                     text = "${video.formatViewCount()} • ${video.formatPublishedTime()}",
-                    style = VibeYouTubeTheme.typography.bodySmall,
-                    color = VibeYouTubeTheme.colors.onSurfaceVariant
+                    style = Typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
                 // Tags
@@ -294,8 +297,8 @@ fun SearchResultCard(
                     ) {
                         Text(
                             text = video.category,
-                            style = VibeYouTubeTheme.typography.labelSmall,
-                            color = VibeYouTubeTheme.colors.primary
+                            style = Typography.labelSmall,
+                            color = MaterialTheme.colorScheme.primary
                         )
                     }
                 }
@@ -318,9 +321,9 @@ fun RecentSearchesSection(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Text("Recent searches", style = VibeYouTubeTheme.typography.titleMedium, color = VibeYouTubeTheme.colors.onSurface)
+            Text("Recent searches", style = Typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
             GlassIconButton(onClick = onClearClick) {
-                Text("Clear all", style = VibeYouTubeTheme.typography.labelMedium, color = VibeYouTubeTheme.colors.primary)
+                Text("Clear all", style = Typography.labelMedium, color = MaterialTheme.colorScheme.primary)
             }
         }
 
@@ -343,11 +346,11 @@ fun RecentSearchesSection(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(painterResource(id = R.drawable.ic_history), contentDescription = "History", tint = VibeYouTubeTheme.colors.onSurfaceVariant, modifier = Modifier.size(20.dp))
+                            Icon(painterResource(id = R.drawable.ic_history), contentDescription = "History", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
                             androidx.compose.foundation.layout.Spacer(modifier = Modifier.width(12.dp))
-                            Text(query, style = VibeYouTubeTheme.typography.bodyMedium, color = VibeYouTubeTheme.colors.onSurface)
+                            Text(query, style = Typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
                         }
-                        Icon(painterResource(id = R.drawable.ic_close), contentDescription = "Remove", tint = VibeYouTubeTheme.colors.onSurfaceVariant)
+                        Icon(painterResource(id = R.drawable.ic_close), contentDescription = "Remove", tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
@@ -366,7 +369,7 @@ fun TrendingSearchesSection(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Text("Trending searches", style = VibeYouTubeTheme.typography.titleMedium, color = VibeYouTubeTheme.colors.onSurface)
+        Text("Trending searches", style = Typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
 
         LazyRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -384,9 +387,9 @@ fun TrendingSearchesSection(
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(painterResource(id = R.drawable.ic_trending_up), contentDescription = "Trending", tint = VibeYouTubeTheme.colors.tertiary, modifier = Modifier.size(16.dp))
+                        Icon(painterResource(id = R.drawable.ic_trending_up), contentDescription = "Trending", tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(16.dp))
                         androidx.compose.foundation.layout.Spacer(modifier = Modifier.width(8.dp))
-                        Text(query, style = VibeYouTubeTheme.typography.bodyMedium, color = VibeYouTubeTheme.colors.onSurface)
+                        Text(query, style = Typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
                     }
                 }
             }
@@ -405,9 +408,9 @@ fun EmptySearchState(query: String) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Icon(painterResource(id = R.drawable.ic_search_off), contentDescription = "No results", tint = VibeYouTubeTheme.colors.onSurfaceVariant, modifier = Modifier.size(64.dp))
-            Text("No results found", style = VibeYouTubeTheme.typography.titleLarge, color = VibeYouTubeTheme.colors.onSurface)
-            Text("Try different keywords for \"$query\"", style = VibeYouTubeTheme.typography.bodyMedium, color = VibeYouTubeTheme.colors.onSurfaceVariant, textAlign = TextAlign.Center)
+            Icon(painterResource(id = R.drawable.ic_search_off), contentDescription = "No results", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(64.dp))
+            Text("No results found", style = Typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
+            Text("Try different keywords for \"$query\"", style = Typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
         }
     }
 }

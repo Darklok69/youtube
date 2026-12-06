@@ -1,5 +1,8 @@
 package com.vibeyoutube.player.ui.settings
 
+import com.vibeyoutube.player.ui.theme.Typography
+import androidx.compose.material3.MaterialTheme
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,7 +17,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -26,13 +29,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.vibeyoutube.player.R
-import com.vibeyoutube.player.ui.components.GlassComponents.GlassCard
-import com.vibeyoutube.player.ui.components.GlassComponents.GlassIconButton
-import com.vibeyoutube.player.ui.components.GlassComponents.GlassSurface
-import com.vibeyoutube.player.ui.components.GlassComponents.GlassElevation
-import com.vibeyoutube.player.ui.components.GlassComponents.GlassButton
-import com.vibeyoutube.player.ui.components.GlassComponents.GlassSlider
-import com.vibeyoutube.player.ui.components.GlassComponents.SliderColors
+import com.vibeyoutube.player.ui.components.GlassCard
+import com.vibeyoutube.player.ui.components.GlassIconButton
+import com.vibeyoutube.player.ui.components.GlassSurface
+import com.vibeyoutube.player.ui.components.GlassElevation
+import com.vibeyoutube.player.ui.components.GlassButton
+import com.vibeyoutube.player.ui.components.GlassSlider
+import com.vibeyoutube.player.ui.components.SliderColors
 import com.vibeyoutube.player.ui.theme.VibeYouTubeTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -54,8 +57,8 @@ fun SettingsScreen(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalAlignment = Alignment.Start
             ) {
-                Text("Settings", style = VibeYouTubeTheme.typography.headlineMedium, color = VibeYouTubeTheme.colors.onSurface)
-                Text("Customize your VibeYouTube experience", style = VibeYouTubeTheme.typography.bodySmall, color = VibeYouTubeTheme.colors.onSurfaceVariant)
+                Text("Settings", style = Typography.headlineMedium, color = MaterialTheme.colorScheme.onSurface)
+                Text("Customize your VibeYouTube experience", style = Typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
 
@@ -83,9 +86,9 @@ fun SettingsScreen(
                             value = settings.glassIntensity,
                             onValueChange = { viewModel.updateGlassIntensity(it) },
                             colors = SliderColors(
-                                trackColor = VibeYouTubeTheme.colors.glassBorder.copy(alpha = 0.3f),
-                                activeTrackColor = VibeYouTubeTheme.colors.primary,
-                                thumbColor = VibeYouTubeTheme.colors.primary
+                                trackColor = MaterialTheme.colorScheme.glassBorder.copy(alpha = 0.3f),
+                                activeTrackColor = MaterialTheme.colorScheme.primary,
+                                thumbColor = MaterialTheme.colorScheme.primary
                             )
                         )
                     }
@@ -101,8 +104,8 @@ fun SettingsScreen(
                             checked = settings.reducedMotion,
                             onCheckedChange = { viewModel.updateReducedMotion(it) },
                             colors = androidx.compose.material3.SwitchDefaults.colors(
-                                checkedThumbColor = VibeYouTubeTheme.colors.primary,
-                                checkedTrackColor = VibeYouTubeTheme.colors.primary.copy(alpha = 0.5f)
+                                checkedThumbColor = MaterialTheme.colorScheme.primary,
+                                checkedTrackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)
                             )
                         )
                     }
@@ -134,8 +137,8 @@ fun SettingsScreen(
                             checked = settings.autoPlay,
                             onCheckedChange = { viewModel.updateAutoPlay(it) },
                             colors = androidx.compose.material3.SwitchDefaults.colors(
-                                checkedThumbColor = VibeYouTubeTheme.colors.primary,
-                                checkedTrackColor = VibeYouTubeTheme.colors.primary.copy(alpha = 0.5f)
+                                checkedThumbColor = MaterialTheme.colorScheme.primary,
+                                checkedTrackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)
                             )
                         )
                     }
@@ -151,8 +154,8 @@ fun SettingsScreen(
                             checked = settings.pipEnabled,
                             onCheckedChange = { viewModel.updatePipEnabled(it) },
                             colors = androidx.compose.material3.SwitchDefaults.colors(
-                                checkedThumbColor = VibeYouTubeTheme.colors.primary,
-                                checkedTrackColor = VibeYouTubeTheme.colors.primary.copy(alpha = 0.5f)
+                                checkedThumbColor = MaterialTheme.colorScheme.primary,
+                                checkedTrackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)
                             )
                         )
                     }
@@ -168,8 +171,8 @@ fun SettingsScreen(
                             checked = settings.backgroundPlay,
                             onCheckedChange = { viewModel.updateBackgroundPlay(it) },
                             colors = androidx.compose.material3.SwitchDefaults.colors(
-                                checkedThumbColor = VibeYouTubeTheme.colors.primary,
-                                checkedTrackColor = VibeYouTubeTheme.colors.primary.copy(alpha = 0.5f)
+                                checkedThumbColor = MaterialTheme.colorScheme.primary,
+                                checkedTrackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)
                             )
                         )
                     }
@@ -185,8 +188,8 @@ fun SettingsScreen(
                             checked = settings.preloadVideos,
                             onCheckedChange = { viewModel.updatePreloadVideos(it) },
                             colors = androidx.compose.material3.SwitchDefaults.colors(
-                                checkedThumbColor = VibeYouTubeTheme.colors.primary,
-                                checkedTrackColor = VibeYouTubeTheme.colors.primary.copy(alpha = 0.5f)
+                                checkedThumbColor = MaterialTheme.colorScheme.primary,
+                                checkedTrackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)
                             )
                         )
                     }
@@ -205,8 +208,8 @@ fun SettingsScreen(
                             checked = settings.sponsorBlockEnabled,
                             onCheckedChange = { viewModel.updateSponsorBlockEnabled(it) },
                             colors = androidx.compose.material3.SwitchDefaults.colors(
-                                checkedThumbColor = VibeYouTubeTheme.colors.primary,
-                                checkedTrackColor = VibeYouTubeTheme.colors.primary.copy(alpha = 0.5f)
+                                checkedThumbColor = MaterialTheme.colorScheme.primary,
+                                checkedTrackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)
                             )
                         )
                     }
@@ -242,8 +245,8 @@ fun SettingsScreen(
                             checked = settings.dataSaver,
                             onCheckedChange = { viewModel.updateDataSaver(it) },
                             colors = androidx.compose.material3.SwitchDefaults.colors(
-                                checkedThumbColor = VibeYouTubeTheme.colors.primary,
-                                checkedTrackColor = VibeYouTubeTheme.colors.primary.copy(alpha = 0.5f)
+                                checkedThumbColor = MaterialTheme.colorScheme.primary,
+                                checkedTrackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)
                             )
                         )
                     }
@@ -320,7 +323,7 @@ fun SettingsScreen(
                     subtitle = "View third-party licenses",
                     trailing = {
                         GlassIconButton(onClick = { /* open licenses */ }) {
-                            Icon(painterResource(id = R.drawable.ic_chevron_right), contentDescription = "Open", tint = VibeYouTubeTheme.colors.onSurfaceVariant)
+                            Icon(painterResource(id = R.drawable.ic_chevron_right), contentDescription = "Open", tint = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                 )
@@ -332,7 +335,7 @@ fun SettingsScreen(
                     subtitle = "Read our privacy policy",
                     trailing = {
                         GlassIconButton(onClick = { /* open privacy policy */ }) {
-                            Icon(painterResource(id = R.drawable.ic_chevron_right), contentDescription = "Open", tint = VibeYouTubeTheme.colors.onSurfaceVariant)
+                            Icon(painterResource(id = R.drawable.ic_chevron_right), contentDescription = "Open", tint = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                 )
@@ -344,7 +347,7 @@ fun SettingsScreen(
                     subtitle = "View source code and contribute",
                     trailing = {
                         GlassIconButton(onClick = { /* open GitHub */ }) {
-                            Icon(painterResource(id = R.drawable.ic_github), contentDescription = "GitHub", tint = VibeYouTubeTheme.colors.onSurfaceVariant)
+                            Icon(painterResource(id = R.drawable.ic_github), contentDescription = "GitHub", tint = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                 )
@@ -356,7 +359,7 @@ fun SettingsScreen(
                     subtitle = "Help us improve VibeYouTube",
                     trailing = {
                         GlassIconButton(onClick = { /* open bug report */ }) {
-                            Icon(painterResource(id = R.drawable.ic_bug_report), contentDescription = "Bug report", tint = VibeYouTubeTheme.colors.onSurfaceVariant)
+                            Icon(painterResource(id = R.drawable.ic_bug_report), contentDescription = "Bug report", tint = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                 )
@@ -378,7 +381,7 @@ fun SettingsSection(
             modifier = Modifier.fillMaxWidth().padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(0.dp)
         ) {
-            Text(title, style = VibeYouTubeTheme.typography.titleMedium, color = VibeYouTubeTheme.colors.onSurface, modifier = Modifier.padding(bottom = 16.dp))
+            Text(title, style = Typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.padding(bottom = 16.dp))
             content()
         }
     }
@@ -396,8 +399,8 @@ fun SettingsItem(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(title, style = VibeYouTubeTheme.typography.bodyMedium, color = VibeYouTubeTheme.colors.onSurface)
-            Text(subtitle, style = VibeYouTubeTheme.typography.bodySmall, color = VibeYouTubeTheme.colors.onSurfaceVariant)
+            Text(title, style = Typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
+            Text(subtitle, style = Typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         trailing()
     }
@@ -410,7 +413,7 @@ fun SettingsDivider() {
             .fillMaxWidth()
             .height(1.dp)
             .padding(vertical = 12.dp)
-            .background(VibeYouTubeTheme.colors.divider)
+            .background(MaterialTheme.colorScheme.divider)
     )
 }
 
@@ -441,8 +444,8 @@ fun ThemeSelector(
             ) {
                 Text(
                     text = label,
-                    style = VibeYouTubeTheme.typography.labelSmall,
-                    color = if (isSelected) VibeYouTubeTheme.colors.primary else VibeYouTubeTheme.colors.onSurfaceVariant,
+                    style = Typography.labelSmall,
+                    color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp).fillMaxSize().align(Alignment.Center)
                 )
             }
@@ -482,8 +485,8 @@ fun QualitySelector(
             ) {
                 Text(
                     text = label,
-                    style = VibeYouTubeTheme.typography.labelSmall,
-                    color = if (isSelected) VibeYouTubeTheme.colors.primary else VibeYouTubeTheme.colors.onSurfaceVariant,
+                    style = Typography.labelSmall,
+                    color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp).fillMaxSize().align(Alignment.Center)
                 )
             }
@@ -531,8 +534,8 @@ fun SponsorBlockCategoryChips(
                 ) {
                     Text(
                         text = label,
-                        style = VibeYouTubeTheme.typography.labelSmall,
-                        color = if (isSelected) VibeYouTubeTheme.colors.primary else VibeYouTubeTheme.colors.onSurfaceVariant,
+                        style = Typography.labelSmall,
+                        color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp).fillMaxSize().align(Alignment.Center)
                     )
                 }
@@ -575,8 +578,8 @@ fun LanguageSelector(
             ) {
                 Text(
                     text = label,
-                    style = VibeYouTubeTheme.typography.labelSmall,
-                    color = if (isSelected) VibeYouTubeTheme.colors.primary else VibeYouTubeTheme.colors.onSurfaceVariant,
+                    style = Typography.labelSmall,
+                    color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp).fillMaxSize().align(Alignment.Center)
                 )
             }
@@ -617,8 +620,8 @@ fun RegionSelector(
             ) {
                 Text(
                     text = label,
-                    style = VibeYouTubeTheme.typography.labelSmall,
-                    color = if (isSelected) VibeYouTubeTheme.colors.primary else VibeYouTubeTheme.colors.onSurfaceVariant,
+                    style = Typography.labelSmall,
+                    color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp).fillMaxSize().align(Alignment.Center)
                 )
             }

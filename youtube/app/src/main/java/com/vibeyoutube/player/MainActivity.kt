@@ -23,8 +23,8 @@ import androidx.navigation.navArgument
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.vibeyoutube.player.ui.components.GlassComponents.GlassBottomNavigation
-import com.vibeyoutube.player.ui.components.GlassComponents.GlassIconButton
+import com.vibeyoutube.player.ui.components.GlassBottomNavigation
+import com.vibeyoutube.player.ui.components.GlassIconButton
 import com.vibeyoutube.player.ui.home.HomeScreen
 import com.vibeyoutube.player.ui.library.LibraryScreen
 import com.vibeyoutube.player.ui.player.PlayerScreen

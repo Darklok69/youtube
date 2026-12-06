@@ -1,5 +1,8 @@
 package com.vibeyoutube.player.ui.home
 
+import com.vibeyoutube.player.ui.theme.Typography
+import androidx.compose.material3.MaterialTheme
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,14 +15,13 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -33,11 +35,11 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.vibeyoutube.player.R
 import com.vibeyoutube.player.data.model.UiVideo
-import com.vibeyoutube.player.ui.components.GlassComponents.GlassCard
-import com.vibeyoutube.player.ui.components.GlassComponents.GlassIconButton
-import com.vibeyoutube.player.ui.components.GlassComponents.GlassShimmer
-import com.vibeyoutube.player.ui.components.GlassComponents.GlassSurface
-import com.vibeyoutube.player.ui.components.GlassComponents.GlassElevation
+import com.vibeyoutube.player.ui.components.GlassCard
+import com.vibeyoutube.player.ui.components.GlassIconButton
+import com.vibeyoutube.player.ui.components.GlassShimmer
+import com.vibeyoutube.player.ui.components.GlassSurface
+import com.vibeyoutube.player.ui.components.GlassElevation
 import com.vibeyoutube.player.ui.player.VibePlayer
 import com.vibeyoutube.player.ui.theme.VibeYouTubeTheme
 import kotlinx.coroutines.flow.combine
@@ -140,16 +142,16 @@ fun HomeHeader(onSearchClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column {
-            Text("VibeYouTube", style = VibeYouTubeTheme.typography.headlineMedium, color = VibeYouTubeTheme.colors.onSurface)
-            Text("Liquid Glass Experience", style = VibeYouTubeTheme.typography.bodySmall, color = VibeYouTubeTheme.colors.onSurfaceVariant)
+            Text("VibeYouTube", style = Typography.headlineMedium, color = MaterialTheme.colorScheme.onSurface)
+            Text("Liquid Glass Experience", style = Typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
 
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             GlassIconButton(onClick = { /* notifications */ }) {
-                Icon(painterResource(id = R.drawable.ic_notifications), contentDescription = "Notifications", tint = VibeYouTubeTheme.colors.onSurface)
+                Icon(painterResource(id = R.drawable.ic_notifications), contentDescription = "Notifications", tint = MaterialTheme.colorScheme.onSurface)
             }
             GlassIconButton(onClick = { /* settings */ }) {
-                Icon(painterResource(id = R.drawable.ic_settings), contentDescription = "Settings", tint = VibeYouTubeTheme.colors.onSurface)
+                Icon(painterResource(id = R.drawable.ic_settings), contentDescription = "Settings", tint = MaterialTheme.colorScheme.onSurface)
             }
         }
     }
@@ -166,11 +168,11 @@ fun QuickActionsRow(
         contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 4.dp)
     ) {
         items(listOf(
-            QuickAction("Shorts", R.drawable.ic_short_video, onShortsClick, VibeYouTubeTheme.colors.tertiary),
-            QuickAction("Subscriptions", R.drawable.ic_subscriptions, onSubscriptionClick, VibeYouTubeTheme.colors.secondary),
-            QuickAction("Library", R.drawable.ic_library, onLibraryClick, VibeYouTubeTheme.colors.primary),
-            QuickAction("History", R.drawable.ic_history, { /* history */ }, VibeYouTubeTheme.colors.onSurfaceVariant),
-            QuickAction("Downloads", R.drawable.ic_download, { /* downloads */ }, VibeYouTubeTheme.colors.info),
+            QuickAction("Shorts", R.drawable.ic_short_video, onShortsClick, MaterialTheme.colorScheme.tertiary),
+            QuickAction("Subscriptions", R.drawable.ic_subscriptions, onSubscriptionClick, MaterialTheme.colorScheme.secondary),
+            QuickAction("Library", R.drawable.ic_library, onLibraryClick, MaterialTheme.colorScheme.primary),
+            QuickAction("History", R.drawable.ic_history, { /* history */ }, MaterialTheme.colorScheme.onSurfaceVariant),
+            QuickAction("Downloads", R.drawable.ic_download, { /* downloads */ }, MaterialTheme.colorScheme.info),
         )) { action ->
             QuickActionCard(action = action)
         }
@@ -213,8 +215,8 @@ fun QuickActionCard(action: QuickAction) {
             androidx.compose.foundation.layout.Spacer(modifier = Modifier.padding(8.dp))
             Text(
                 text = action.label,
-                style = VibeYouTubeTheme.typography.labelSmall,
-                color = VibeYouTubeTheme.colors.onSurface,
+                style = Typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurface,
                 textAlign = TextAlign.Center,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
@@ -242,10 +244,10 @@ fun VideoSection(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(title, style = VibeYouTubeTheme.typography.titleLarge, color = VibeYouTubeTheme.colors.onSurface)
+            Text(title, style = Typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
             GlassIconButton(onClick = showMoreAction) {
-                Text("More", style = VibeYouTubeTheme.typography.labelMedium, color = VibeYouTubeTheme.colors.primary)
-                Icon(painterResource(id = R.drawable.ic_chevron_right), contentDescription = "More", tint = VibeYouTubeTheme.colors.primary)
+                Text("More", style = Typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                Icon(painterResource(id = R.drawable.ic_chevron_right), contentDescription = "More", tint = MaterialTheme.colorScheme.primary)
             }
         }
 
@@ -308,8 +310,8 @@ fun VideoCard(
                     ) {
                         Text(
                             text = video.formatDuration(),
-                            style = VibeYouTubeTheme.typography.labelSmall,
-                            color = VibeYouTubeTheme.colors.onSurface
+                            style = Typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                     }
                 }
@@ -334,12 +336,12 @@ fun VideoCard(
                                 Box(
                                     modifier = Modifier
                                         .size(6.dp)
-                                        .background(VibeYouTubeTheme.colors.error, androidx.compose.foundation.shape.CircleShape)
+                                        .background(MaterialTheme.colorScheme.error, androidx.compose.foundation.shape.CircleShape)
                                 )
                                 Text(
                                     text = "LIVE",
-                                    style = VibeYouTubeTheme.typography.labelSmall,
-                                    color = VibeYouTubeTheme.colors.onSurface
+                                    style = Typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurface
                                 )
                             }
                         }
@@ -362,7 +364,7 @@ fun VideoCard(
                             Icon(
                                 painterResource(id = R.drawable.ic_short_video),
                                 contentDescription = "Short",
-                                tint = VibeYouTubeTheme.colors.tertiary,
+                                tint = MaterialTheme.colorScheme.tertiary,
                                 modifier = Modifier.size(12.dp)
                             )
                         }
@@ -379,8 +381,8 @@ fun VideoCard(
             ) {
                 Text(
                     text = video.title,
-                    style = VibeYouTubeTheme.typography.titleMedium,
-                    color = VibeYouTubeTheme.colors.onSurface,
+                    style = Typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -392,16 +394,16 @@ fun VideoCard(
                 ) {
                     Text(
                         text = video.channelName,
-                        style = VibeYouTubeTheme.typography.bodySmall,
-                        color = VibeYouTubeTheme.colors.onSurfaceVariant,
+                        style = Typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
 
                     Text(
                         text = "${video.formatViewCount()} • ${video.formatPublishedTime()}",
-                        style = VibeYouTubeTheme.typography.bodySmall,
-                        color = VibeYouTubeTheme.colors.onSurfaceVariant
+                        style = Typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
@@ -428,12 +430,12 @@ fun ShortsShelf(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(painterResource(id = R.drawable.ic_short_video), contentDescription = "Shorts", tint = VibeYouTubeTheme.colors.tertiary, modifier = Modifier.size(24.dp))
+                Icon(painterResource(id = R.drawable.ic_short_video), contentDescription = "Shorts", tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(24.dp))
                 androidx.compose.foundation.layout.Spacer(modifier = Modifier.width(8.dp))
-                Text(title, style = VibeYouTubeTheme.typography.titleLarge, color = VibeYouTubeTheme.colors.onSurface)
+                Text(title, style = Typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
             }
             GlassIconButton(onClick = onSeeAllClick) {
-                Text("See all", style = VibeYouTubeTheme.typography.labelMedium, color = VibeYouTubeTheme.colors.primary)
+                Text("See all", style = Typography.labelMedium, color = MaterialTheme.colorScheme.primary)
             }
         }
 
@@ -489,16 +491,16 @@ fun ShortCard(
             ) {
                 Text(
                     text = video.title,
-                    style = VibeYouTubeTheme.typography.titleSmall,
-                    color = VibeYouTubeTheme.colors.onSurface,
+                    style = Typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
 
                 Text(
                     text = video.channelName,
-                    style = VibeYouTubeTheme.typography.bodySmall,
-                    color = VibeYouTubeTheme.colors.onSurfaceVariant,
+                    style = Typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -525,11 +527,11 @@ fun CategoryRow(
             modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(painterResource(id = iconRes), contentDescription = title, tint = VibeYouTubeTheme.colors.primary, modifier = Modifier.size(24.dp))
+            Icon(painterResource(id = iconRes), contentDescription = title, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
             androidx.compose.foundation.layout.Spacer(modifier = Modifier.width(16.dp))
-            Text(title, style = VibeYouTubeTheme.typography.titleMedium, color = VibeYouTubeTheme.colors.onSurface)
+            Text(title, style = Typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
             androidx.compose.foundation.layout.Spacer(modifier = Modifier.weight(1f))
-            Icon(painterResource(id = R.drawable.ic_chevron_right), contentDescription = "Navigate", tint = VibeYouTubeTheme.colors.onSurfaceVariant)
+            Icon(painterResource(id = R.drawable.ic_chevron_right), contentDescription = "Navigate", tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

@@ -1,5 +1,8 @@
 package com.vibeyoutube.player.ui.player
 
+import com.vibeyoutube.player.ui.theme.Typography
+import androidx.compose.material3.MaterialTheme
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,7 +16,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -26,9 +29,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.vibeyoutube.player.R
 import com.vibeyoutube.player.data.model.UiVideo
 import com.vibeyoutube.player.player.VibePlayer
-import com.vibeyoutube.player.ui.components.GlassComponents.GlassIconButton
-import com.vibeyoutube.player.ui.components.GlassComponents.GlassSurface
-import com.vibeyoutube.player.ui.components.GlassComponents.GlassElevation
+import com.vibeyoutube.player.ui.components.GlassIconButton
+import com.vibeyoutube.player.ui.components.GlassSurface
+import com.vibeyoutube.player.ui.components.GlassElevation
 import com.vibeyoutube.player.ui.theme.VibeYouTubeTheme
 import kotlinx.coroutines.launch
 
@@ -92,12 +95,12 @@ fun LoadingPlayerView(title: String) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            com.vibeyoutube.player.ui.components.GlassComponents.GlassCircularProgressIndicator(
+            com.vibeyoutube.player.ui.components.GlassCircularProgressIndicator(
                 modifier = Modifier.size(48.dp),
-                color = VibeYouTubeTheme.colors.primary
+                color = MaterialTheme.colorScheme.primary
             )
             androidx.compose.foundation.layout.Spacer(modifier = Modifier.padding(16.dp))
-            Text("Loading video…", style = VibeYouTubeTheme.typography.bodyMedium, color = VibeYouTubeTheme.colors.onSurfaceVariant)
+            Text("Loading video…", style = Typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -119,7 +122,7 @@ fun ErrorPlayerView(
             verticalArrangement = Arrangement.Center
         ) {
             GlassIconButton(onClick = onBack) {
-                Icon(painterResource(id = R.drawable.ic_arrow_back), contentDescription = "Back", tint = VibeYouTubeTheme.colors.onSurface)
+                Icon(painterResource(id = R.drawable.ic_arrow_back), contentDescription = "Back", tint = MaterialTheme.colorScheme.onSurface)
             }
 
             androidx.compose.foundation.layout.Spacer(modifier = Modifier.padding(32.dp))
@@ -127,27 +130,27 @@ fun ErrorPlayerView(
             Icon(
                 painterResource(id = R.drawable.ic_error_outline),
                 contentDescription = "Error",
-                tint = VibeYouTubeTheme.colors.error,
+                tint = MaterialTheme.colorScheme.error,
                 modifier = Modifier.size(64.dp)
             )
 
             androidx.compose.foundation.layout.Spacer(modifier = Modifier.padding(16.dp))
 
-            Text("Playback Error", style = VibeYouTubeTheme.typography.headlineSmall, color = VibeYouTubeTheme.colors.onSurface)
+            Text("Playback Error", style = Typography.headlineSmall, color = MaterialTheme.colorScheme.onSurface)
 
             androidx.compose.foundation.layout.Spacer(modifier = Modifier.padding(8.dp))
 
             Text(
                 error,
-                style = VibeYouTubeTheme.typography.bodyMedium,
-                color = VibeYouTubeTheme.colors.onSurfaceVariant,
+                style = Typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = androidx.compose.ui.text.TextAlign.Center,
                 modifier = Modifier.padding(horizontal = 24.dp)
             )
 
             androidx.compose.foundation.layout.Spacer(modifier = Modifier.padding(24.dp))
 
-            com.vibeyoutube.player.ui.components.GlassComponents.GlassButton(onClick = onRetry) {
+            com.vibeyoutube.player.ui.components.GlassButton(onClick = onRetry) {
                 Text("Retry")
             }
         }
@@ -198,8 +201,8 @@ fun NextUpCard(
                     ) {
                         Text(
                             text = video.formatDuration(),
-                            style = VibeYouTubeTheme.typography.labelSmall,
-                            color = VibeYouTubeTheme.colors.onSurface
+                            style = Typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                     }
                 }
@@ -214,9 +217,9 @@ fun NextUpCard(
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 Row {
-                    Text("Up next", style = VibeYouTubeTheme.typography.labelSmall, color = VibeYouTubeTheme.colors.primary)
+                    Text("Up next", style = Typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                     androidx.compose.foundation.layout.Spacer(modifier = Modifier.width(8.dp))
-                    com.vibeyoutube.player.ui.components.GlassComponents.GlassCircularProgressIndicator(
+                    com.vibeyoutube.player.ui.components.GlassCircularProgressIndicator(
                         modifier = Modifier.size(12.dp),
                         progress = 0f, // Will animate
                         strokeWidth = 2.dp,
@@ -226,26 +229,26 @@ fun NextUpCard(
 
                 Text(
                     text = video.title,
-                    style = VibeYouTubeTheme.typography.titleMedium,
-                    color = VibeYouTubeTheme.colors.onSurface,
+                    style = Typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 2,
                     overflow = androidx.compose.ui.text.TextOverflow.Ellipsis
                 )
 
                 Text(
                     text = video.channelName,
-                    style = VibeYouTubeTheme.typography.bodySmall,
-                    color = VibeYouTubeTheme.colors.onSurfaceVariant
+                    style = Typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    com.vibeyoutube.player.ui.components.GlassComponents.GlassButton(onClick = onClick) {
+                    com.vibeyoutube.player.ui.components.GlassButton(onClick = onClick) {
                         Text("Play now")
                     }
-                    com.vibeyoutube.player.ui.components.GlassComponents.GlassButton(onClick = onDismiss) {
+                    com.vibeyoutube.player.ui.components.GlassButton(onClick = onDismiss) {
                         Text("Cancel")
                     }
                 }
