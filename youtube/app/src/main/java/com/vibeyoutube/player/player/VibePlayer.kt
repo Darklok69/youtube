@@ -182,7 +182,7 @@ fun VibePlayer(
                 Button(
                     enabled = streams.size > 1,
                     onClick = {
-                        val index = streams.indexOf(selectedVideo).coerceAtLeast(0)
+                        val index = streams.indexOfFirst { it == selectedVideo }.coerceAtLeast(0)
                         selectedVideo = streams[(index + 1) % streams.size]
                         selectedVideo?.let(onQualityChange)
                     }
@@ -194,7 +194,7 @@ fun VibePlayer(
                     enabled = audioStreams.isNotEmpty(),
                     onClick = {
                         if (audioStreams.isNotEmpty()) {
-                            val index = audioStreams.indexOf(selectedAudio).coerceAtLeast(0)
+                            val index = audioStreams.indexOfFirst { it == selectedAudio }.coerceAtLeast(0)
                             selectedAudio = audioStreams[(index + 1) % audioStreams.size]
                         }
                     }
