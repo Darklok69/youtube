@@ -220,17 +220,17 @@ class VideoRepository @Inject constructor(
         PagingConfig(pageSize = 20, enablePlaceholders = false)
     ) {
         object : PagingSource<Int, UiVideo>() {
-            override suspend fun load(params: PagingSource.PagingSource.LoadParams<Int>): PagingSource.PagingSource.LoadResult<Int, UiVideo> {
+            override suspend fun load(params: PagingSource.LoadParams<Int>): PagingSource.LoadResult<Int, UiVideo> {
                 return try {
                     val page = params.key ?: 1
                     val result = innerTubeClient.search("trending", if (page > 1) "page=$page" else null).getOrThrow()
-                    PagingSource.PagingSource.LoadResult.Page(
+                    PagingSource.LoadResult.Page(
                         data = result.videos,
                         prevKey = if (page == 1) null else page - 1,
                         nextKey = if (result.videos.size < 20) null else page + 1
                     )
                 } catch (e: Exception) {
-                    PagingSource.PagingSource.LoadResult.Error(e)
+                    PagingSource.LoadResult.Error(e)
                 }
             }
 
