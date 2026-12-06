@@ -220,17 +220,17 @@ class VideoRepository @Inject constructor(
         PagingConfig(pageSize = 20, enablePlaceholders = false)
     ) {
         object : PagingSource<Int, UiVideo>() {
-            override suspend fun load(params: PagingSource.LoadParams<Int>): PagingSource.LoadResult<Int, UiVideo> {
+            override suspend fun load(params: PagingSource.PagingSource.LoadParams<Int>): PagingSource.PagingSource.LoadResult<Int, UiVideo> {
                 return try {
                     val page = params.key ?: 1
                     val result = innerTubeClient.search("trending", if (page > 1) "page=$page" else null).getOrThrow()
-                    PagingSource.LoadResult.Page(
+                    PagingSource.PagingSource.LoadResult.Page(
                         data = result.videos,
                         prevKey = if (page == 1) null else page - 1,
                         nextKey = if (result.videos.size < 20) null else page + 1
                     )
                 } catch (e: Exception) {
-                    PagingSource.LoadResult.Error(e)
+                    PagingSource.PagingSource.LoadResult.Error(e)
                 }
             }
 
@@ -244,18 +244,18 @@ class VideoRepository @Inject constructor(
         PagingConfig(pageSize = 20, enablePlaceholders = false)
     ) {
         object : PagingSource<Int, UiVideo>() {
-            override suspend fun load(params: LoadParams<Int>): LoadResult<Int, UiVideo> {
+            override suspend fun load(params: PagingSource.LoadParams<Int>): PagingSource.LoadResult<Int, UiVideo> {
                 return try {
                     val page = params.key ?: 1
                     val result = innerTubeClient.search("#shorts", if (page > 1) "page=$page" else null).getOrThrow()
                     val shorts = result.videos.filter { it.isShort }
-                    LoadResult.Page(
+                    PagingSource.LoadResult.Page(
                         data = shorts,
                         prevKey = if (page == 1) null else page - 1,
                         nextKey = if (shorts.size < 20) null else page + 1
                     )
                 } catch (e: Exception) {
-                    LoadResult.Error(e)
+                    PagingSource.LoadResult.Error(e)
                 }
             }
 

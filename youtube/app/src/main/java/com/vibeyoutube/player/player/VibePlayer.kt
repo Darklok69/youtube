@@ -1,5 +1,8 @@
 package com.vibeyoutube.player.player
 
+import androidx.compose.material3.MaterialTheme
+import com.vibeyoutube.player.ui.theme.Typography
+
 import android.content.Context
 import android.net.Uri
 import android.os.Handler
@@ -31,7 +34,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.ComposedModifier
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
@@ -53,13 +55,13 @@ import com.google.android.exoplayer2.upstream.DataSource
 import com.google.android.exoplayer2.upstream.DefaultHttpDataSource
 import com.vibeyoutube.player.R
 import com.vibeyoutube.player.data.model.VideoStream
-import com.vibeyoutube.player.ui.components.GlassComponents.GlassButton
-import com.vibeyoutube.player.ui.components.GlassComponents.GlassCard
-import com.vibeyoutube.player.ui.components.GlassComponents.GlassCircularProgressIndicator
-import com.vibeyoutube.player.ui.components.GlassComponents.GlassIconButton
-import com.vibeyoutube.player.ui.components.GlassComponents.GlassSlider
-import com.vibeyoutube.player.ui.components.GlassComponents.GlassSurface
-import com.vibeyoutube.player.ui.components.GlassComponents.SliderColors
+import com.vibeyoutube.player.ui.components.GlassButton
+import com.vibeyoutube.player.ui.components.GlassCard
+import com.vibeyoutube.player.ui.components.GlassCircularProgressIndicator
+import com.vibeyoutube.player.ui.components.GlassIconButton
+import com.vibeyoutube.player.ui.components.GlassSlider
+import com.vibeyoutube.player.ui.components.GlassSurface
+import com.vibeyoutube.player.ui.components.SliderColors
 import com.vibeyoutube.player.ui.theme.VibeYouTubeTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -179,7 +181,7 @@ fun VibePlayer(
         if (player.playbackState == Player.STATE_BUFFERING) {
             GlassCircularProgressIndicator(
                 modifier = Modifier.size(48.dp),
-                color = VibeYouTubeTheme.colors.primary
+                color = MaterialTheme.colorScheme.primary
             )
         }
 
@@ -199,13 +201,13 @@ fun VibePlayer(
                     Icon(
                         painterResource(id = R.drawable.ic_error_outline),
                         contentDescription = "Error",
-                        tint = VibeYouTubeTheme.colors.error,
+                        tint = MaterialTheme.colorScheme.error,
                         modifier = Modifier.size(48.dp)
                     )
                     androidx.compose.foundation.layout.Spacer(modifier = Modifier.padding(16.dp))
-                    Text("Playback Error", style = VibeYouTubeTheme.typography.titleLarge, color = VibeYouTubeTheme.colors.onSurface)
+                    Text("Playback Error", style = Typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
                     androidx.compose.foundation.layout.Spacer(modifier = Modifier.padding(8.dp))
-                    Text(err, style = VibeYouTubeTheme.typography.bodyMedium, color = VibeYouTubeTheme.colors.onSurfaceVariant, textAlign = androidx.compose.ui.text.TextAlign.Center)
+                    Text(err, style = Typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = androidx.compose.ui.text.TextAlign.Center)
                     androidx.compose.foundation.layout.Spacer(modifier = Modifier.padding(24.dp))
                     GlassButton(onClick = {
                         error.value = null
@@ -346,7 +348,7 @@ fun VibePlayerControls(
 
                 Text(
                     text = videoTitle,
-                    style = VibeYouTubeTheme.typography.titleMedium,
+                    style = Typography.titleMedium,
                     color = Color.White,
                     maxLines = 1,
                     overflow = androidx.compose.ui.text.TextOverflow.Ellipsis,
@@ -425,7 +427,7 @@ fun VibePlayerControls(
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
                         text = formatTime(currentPosition.value) + " / " + formatTime(duration.value),
-                        style = VibeYouTubeTheme.typography.bodySmall,
+                        style = Typography.bodySmall,
                         color = Color.White.copy(alpha = 0.8f)
                     )
                 }
@@ -563,7 +565,7 @@ fun QualitySelectorPopup(
         elevation = GlassElevation.Level3
     ) {
         Column {
-            Text("Quality", style = VibeYouTubeTheme.typography.titleMedium, color = VibeYouTubeTheme.colors.onSurface, modifier = Modifier.padding(16.dp))
+            Text("Quality", style = Typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.padding(16.dp))
             androidx.compose.foundation.layout.Spacer(modifier = Modifier.padding(8.dp))
             androidx.compose.foundation.lazy.LazyColumn(
                 modifier = Modifier.fillMaxSize(),
@@ -588,12 +590,12 @@ fun QualitySelectorPopup(
                             horizontalArrangement = androidx.compose.foundation.layout.Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(stream.qualityLabel, style = VibeYouTubeTheme.typography.bodyMedium, color = VibeYouTubeTheme.colors.onSurface)
+                            Text(stream.qualityLabel, style = Typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
                             if (isSelected) {
                                 Icon(
                                     painterResource(id = R.drawable.ic_check),
                                     contentDescription = "Selected",
-                                    tint = VibeYouTubeTheme.colors.primary
+                                    tint = MaterialTheme.colorScheme.primary
                                 )
                             }
                         }
@@ -620,7 +622,7 @@ fun SpeedSelectorPopup(
         elevation = GlassElevation.Level3
     ) {
         Column {
-            Text("Playback speed", style = VibeYouTubeTheme.typography.titleMedium, color = VibeYouTubeTheme.colors.onSurface, modifier = Modifier.padding(16.dp))
+            Text("Playback speed", style = Typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.padding(16.dp))
             androidx.compose.foundation.layout.Spacer(modifier = Modifier.padding(8.dp))
             androidx.compose.foundation.lazy.LazyColumn(
                 modifier = Modifier.fillMaxSize(),
@@ -644,15 +646,15 @@ fun SpeedSelectorPopup(
                             horizontalArrangement = androidx.compose.foundation.layout.Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text("${speed}x", style = VibeYouTubeTheme.typography.bodyMedium, color = VibeYouTubeTheme.colors.onSurface)
+                            Text("${speed}x", style = Typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
                             if (speed == 1f) {
-                                Text("Normal", style = VibeYouTubeTheme.typography.bodySmall, color = VibeYouTubeTheme.colors.onSurfaceVariant)
+                                Text("Normal", style = Typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             if (isSelected) {
                                 Icon(
                                     painterResource(id = R.drawable.ic_check),
                                     contentDescription = "Selected",
-                                    tint = VibeYouTubeTheme.colors.primary
+                                    tint = MaterialTheme.colorScheme.primary
                                 )
                             }
                         }

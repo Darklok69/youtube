@@ -1,5 +1,14 @@
 package com.vibeyoutube.player.data.api
 
+private inline fun JSONArray.anyJSONObject(predicate: (JSONObject) -> Boolean): Boolean {
+    for (index in 0 until length()) {
+        val item = optJSONObject(index) ?: continue
+        if (predicate(item)) return true
+    }
+    return false
+}
+
+
 import com.vibeyoutube.player.di.IoDispatcher
 
 import com.google.gson.Gson
@@ -10,6 +19,7 @@ import kotlinx.coroutines.withContext
 import okhttp3.*
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.RequestBody.Companion.toRequestBody
+import org.json.JSONArray
 import org.json.JSONObject
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
@@ -381,7 +391,7 @@ class InnerTubeClient @Inject constructor(
         val viewCount = parseViewCount(viewCountText)
         val publishedText = v.optJSONObject("publishedTimeText")?.optJSONArray("runs")?.optJSONObject(0)?.optString("text") ?: ""
         val publishedAt = parseRelativeTime(publishedText)
-        val isLive = v.optJSONObject("badges")?.optJSONArray("runs")?.any { it.optString("text", "").lowercase().contains("live") } ?: false
+        val isLive = v.optJSONObject("badges")?.optJSONArray("runs")?.anyJSONObject { it.optString("text", "").lowercase().contains("live") } ?: false
         val isShort = duration > 0 && duration <= 60 && !isLive
 
         return UiVideo(
@@ -410,7 +420,7 @@ class InnerTubeClient @Inject constructor(
             subscriberCount = c.optJSONObject("subscriberCountText")?.optJSONArray("runs")?.optJSONObject(0)?.optString("text")?.let { parseSubscriberCount(it) } ?: 0,
             videoCount = 0,
             viewCount = 0,
-            isVerified = c.optJSONObject("ownerBadges")?.optJSONArray("runs")?.any { it.optJSONObject("metadata")?.optJSONObject("badgeRenderer")?.optString("style", "").contains("VERIFIED") } ?: false
+            isVerified = c.optJSONObject("ownerBadges")?.optJSONArray("runs")?.anyJSONObject { it.optJSONObject("metadata")?.optJSONObject("badgeRenderer")?.optString("style", "").contains("VERIFIED") } ?: false
         )
     }
 
