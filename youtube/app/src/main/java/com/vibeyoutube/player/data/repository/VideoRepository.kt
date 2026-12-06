@@ -31,7 +31,9 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlinx.serialization.encodeToString
+import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.builtins.serializer
+import kotlinx.serialization.json.Json
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -124,7 +126,7 @@ class VideoRepository @Inject constructor(
             isLive = video.isLive,
             isShort = video.isShort,
             category = video.category,
-            tags = kotlinx.serialization.json.Json.encodeToString(video.tags),
+            tags = Json.encodeToString(ListSerializer(String.serializer()), video.tags),
             likeCount = video.likeCount,
             dislikeCount = video.dislikeCount,
             commentCount = video.commentCount,

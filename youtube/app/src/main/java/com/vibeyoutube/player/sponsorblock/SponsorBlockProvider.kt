@@ -9,6 +9,7 @@ import android.net.Uri
 import android.util.Log
 import com.vibeyoutube.player.data.model.SponsorSegment
 import com.vibeyoutube.player.VibeYouTubeApplication
+import com.vibeyoutube.player.appEntryPoint
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch

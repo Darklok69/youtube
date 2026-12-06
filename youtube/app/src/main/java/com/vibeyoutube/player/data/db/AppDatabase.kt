@@ -3,8 +3,9 @@ package com.vibeyoutube.player.data.db
 import androidx.room.*
 import com.vibeyoutube.player.data.model.*
 import kotlinx.coroutines.flow.Flow
-import kotlinx.serialization.encodeToString
-import kotlinx.serialization.decodeFromString
+import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.builtins.serializer
+import kotlinx.serialization.json.Json
 
 @Database(
     entities = [
@@ -99,7 +100,7 @@ data class VideoEntity(
         channelAvatar = channelAvatar, thumbnailUrl = thumbnailUrl, duration = duration,
         viewCount = viewCount, publishedAt = publishedAt, description = description,
         isLive = isLive, isShort = isShort, category = category,
-        tags = kotlinx.serialization.json.Json.decodeFromString(tags),
+        tags = Json.decodeFromString(ListSerializer(String.serializer()), tags),
         likeCount = likeCount, dislikeCount = dislikeCount, commentCount = commentCount,
         allowsEmbedding = allowsEmbedding, ageRestricted = ageRestricted,
         isPrivate = isPrivate, isUnlisted = isUnlisted,
@@ -481,8 +482,10 @@ interface SettingsDao {
 
 class Converters {
     @TypeConverter
-    fun fromStringList(list: List<String>): String = kotlinx.serialization.json.Json.encodeToString(list)
+    fun fromStringList(list: List<String>): String =
+        Json.encodeToString(ListSerializer(String.serializer()), list)
 
     @TypeConverter
-    fun toStringList(json: String): List<String> = kotlinx.serialization.json.Json.decodeFromString(json)
+    fun toStringList(json: String): List<String> =
+        Json.decodeFromString(ListSerializer(String.serializer()), json)
 }

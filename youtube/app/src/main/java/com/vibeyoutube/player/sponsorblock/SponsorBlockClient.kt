@@ -9,6 +9,9 @@ import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.RequestBody.Companion.toRequestBody
+import org.json.JSONObject
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -47,7 +50,7 @@ class SponsorBlockClient @Inject constructor(
                 }
                 val body = resp.body?.string() ?: "[]"
                 val segments = json.decodeFromString<List<SponsorSegment>>(body)
-                Result.success(segments.filter { it.votes > 0 && !it.hidden && !it.shadowHidden })
+                Result.success(segments.filter { it.votes > 0 && it.hidden != true && it.shadowHidden != true })
             }
         } catch (e: Exception) {
             Result.failure(e)
@@ -64,15 +67,15 @@ class SponsorBlockClient @Inject constructor(
     ): Result<Unit> = withContext(ioDispatcher) {
         try {
             val url = "${BASE_URL}submitSegment"
-            val jsonBody = json.encodeToString(mapOf(
-                "videoID" to videoId,
-                "startTime" to startTime,
-                "endTime" to endTime,
-                "category" to category,
-                "userID" to userId,
-                "UUID" to uuid,
-                "service" to "YouTube"
-            ))
+            val jsonBody = JSONObject()
+                .put("videoID", videoId)
+                .put("startTime", startTime)
+                .put("endTime", endTime)
+                .put("category", category)
+                .put("userID", userId)
+                .put("UUID", uuid)
+                .put("service", "YouTube")
+                .toString()
 
             val request = Request.Builder()
                 .url(url)
@@ -95,11 +98,11 @@ class SponsorBlockClient @Inject constructor(
     suspend fun voteSegment(uuid: String, userId: String, type: Int): Result<Unit> = withContext(ioDispatcher) {
         try {
             val url = "${BASE_URL}voteSegment"
-            val jsonBody = json.encodeToString(mapOf(
-                "UUID" to uuid,
-                "userID" to userId,
-                "type" to type // 0 = upvote, 1 = downvote, 20 = category vote
-            ))
+            val jsonBody = JSONObject()
+                .put("UUID", uuid)
+                .put("userID", userId)
+                .put("type", type)
+                .toString()
 
             val request = Request.Builder()
                 .url(url)
