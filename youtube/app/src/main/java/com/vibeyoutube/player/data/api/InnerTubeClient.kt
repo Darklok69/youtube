@@ -1,14 +1,5 @@
 package com.vibeyoutube.player.data.api
 
-private inline fun JSONArray.anyJSONObject(predicate: (JSONObject) -> Boolean): Boolean {
-    for (index in 0 until length()) {
-        val item = optJSONObject(index) ?: continue
-        if (predicate(item)) return true
-    }
-    return false
-}
-
-
 import com.vibeyoutube.player.di.IoDispatcher
 
 import com.google.gson.Gson
@@ -24,6 +15,14 @@ import org.json.JSONObject
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import javax.inject.Singleton
+
+private inline fun JSONArray.anyJSONObject(predicate: (JSONObject) -> Boolean): Boolean {
+    for (index in 0 until length()) {
+        val item = optJSONObject(index) ?: continue
+        if (predicate(item)) return true
+    }
+    return false
+}
 
 @Singleton
 class InnerTubeClient @Inject constructor(
