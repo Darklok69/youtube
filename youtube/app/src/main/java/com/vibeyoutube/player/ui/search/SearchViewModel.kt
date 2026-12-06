@@ -4,8 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
-import androidx.paging.LoadParams
-import androidx.paging.LoadResult
+import androidx.paging.PagingSource
 import androidx.paging.PagingState
 import androidx.paging.cachedIn
 import com.vibeyoutube.player.data.model.SearchResult
@@ -28,20 +27,20 @@ class SearchViewModel @Inject constructor(
 
     private val _searchResultsPager = Pager(PagingConfig(pageSize = 20)) {
         object : androidx.paging.PagingSource<Int, UiVideo>() {
-            override suspend fun load(params: LoadParams<Int>): LoadResult<Int, UiVideo> {
+            override suspend fun load(params: PagingSource.LoadParams<Int>): PagingSource.LoadResult<Int, UiVideo> {
                 val query = _uiState.value.query
-                if (query.isBlank()) return LoadResult.Page(emptyList(), null, null)
+                if (query.isBlank()) return PagingSource.LoadResult.Page(emptyList(), null, null)
 
                 return try {
                     val page = params.key ?: 1
                     val result = videoRepository.search(query, if (page > 1) "page=$page" else null).getOrThrow()
-                    LoadResult.Page(
+                    PagingSource.LoadResult.Page(
                         data = result.videos,
                         prevKey = if (page == 1) null else page - 1,
                         nextKey = if (result.videos.size < 20) null else page + 1
                     )
                 } catch (e: Exception) {
-                    LoadResult.Error(e)
+                    PagingSource.LoadResult.Error(e)
                 }
             }
 

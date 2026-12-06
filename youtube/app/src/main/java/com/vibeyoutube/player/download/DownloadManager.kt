@@ -83,16 +83,17 @@ class DownloadManager @Inject constructor(
         var dataSource: DataSource? = null
         try {
             val dataSourceFactory = createDownloadDataSource()
-            dataSource = dataSourceFactory.createDataSource()
+            val source = dataSourceFactory.createDataSource()
+            dataSource = source
             val request = com.google.android.exoplayer2.upstream.DataSpec(Uri.parse(url))
-            val openedLength = dataSource.open(request)
+            val openedLength = source.open(request)
             val totalBytes = if (openedLength == com.google.android.exoplayer2.C.LENGTH_UNSET.toLong()) -1L else openedLength
 
             FileOutputStream(outputFile).use { output ->
                 val buffer = ByteArray(8192)
                 var downloaded = 0L
                 while (true) {
-                    val read = dataSource.read(buffer, 0, buffer.size)
+                    val read = source.read(buffer, 0, buffer.size)
                     if (read == -1) break
                     output.write(buffer, 0, read)
                     downloaded += read
