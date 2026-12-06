@@ -32,9 +32,7 @@ class PlayerViewModel @Inject constructor(
                         currentAudioStream = audioStream,
                         availableStreams = details.streams,
                         availableAudioStreams = details.audioStreams,
-                        sponsorSegments = details.comments?.let { it.comments }?.map { _ ->
-                            // Will be loaded separately
-                        } ?: emptyList(),
+                        sponsorSegments = emptyList(),
                         isLoading = false
                     )
                     // Load sponsor segments

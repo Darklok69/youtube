@@ -3,6 +3,8 @@ package com.vibeyoutube.player.data.db
 import androidx.room.*
 import com.vibeyoutube.player.data.model.*
 import kotlinx.coroutines.flow.Flow
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.decodeFromString
 
 @Database(
     entities = [
@@ -48,8 +50,6 @@ abstract class AppDatabase : RoomDatabase() {
                     "vibeyoutube.db"
                 ).apply {
                     fallbackToDestructiveMigration()
-                    setJournalMode(JournalMode.WAL)
-                    setAutoCloseTimeout(30)
                 }.build().also { INSTANCE = it }
             }
     }
@@ -110,7 +110,7 @@ data class VideoEntity(
 }
 
 @Entity(tableName = "history", indices = [
-    Index(value = ["watchedAt"], sortOrder = Index.SortOrder.DESC),
+    Index(value = ["watchedAt"]),
     Index(value = ["videoId"])
 ])
 data class HistoryEntity(
@@ -121,19 +121,19 @@ data class HistoryEntity(
     val progress: Float = 0f
 )
 
-@Entity(tableName = "watch_later", indices = [Index(value = ["addedAt"], sortOrder = Index.SortOrder.DESC)])
+@Entity(tableName = "watch_later", indices = [Index(value = ["addedAt"])])
 data class WatchLaterEntity(
     @PrimaryKey val videoId: String,
     val addedAt: Long = System.currentTimeMillis()
 )
 
-@Entity(tableName = "liked_videos", indices = [Index(value = ["likedAt"], sortOrder = Index.SortOrder.DESC)])
+@Entity(tableName = "liked_videos", indices = [Index(value = ["likedAt"])])
 data class LikedVideoEntity(
     @PrimaryKey val videoId: String,
     val likedAt: Long = System.currentTimeMillis()
 )
 
-@Entity(tableName = "playlists", indices = [Index(value = ["createdAt"], sortOrder = Index.SortOrder.DESC)])
+@Entity(tableName = "playlists", indices = [Index(value = ["createdAt"])])
 data class PlaylistEntity(
     @PrimaryKey val id: String,
     val title: String,
@@ -160,7 +160,7 @@ data class PlaylistVideoEntity(
 @Entity(tableName = "downloads", indices = [
     Index(value = ["status"]),
     Index(value = ["videoId"]),
-    Index(value = ["downloadedAt"], sortOrder = Index.SortOrder.DESC)
+    Index(value = ["downloadedAt"])
 ])
 data class DownloadEntity(
     @PrimaryKey val videoId: String,
@@ -199,7 +199,7 @@ data class SubtitleEntity(
     val downloadedAt: Long = System.currentTimeMillis()
 )
 
-@Entity(tableName = "channels", indices = [Index(value = ["subscriberCount"], sortOrder = Index.SortOrder.DESC)])
+@Entity(tableName = "channels", indices = [Index(value = ["subscriberCount"])])
 data class ChannelEntity(
     @PrimaryKey val id: String,
     val name: String,
@@ -215,7 +215,7 @@ data class ChannelEntity(
     val cachedAt: Long = System.currentTimeMillis()
 )
 
-@Entity(tableName = "search_history", indices = [Index(value = ["searchedAt"], sortOrder = Index.SortOrder.DESC)])
+@Entity(tableName = "search_history", indices = [Index(value = ["searchedAt"])])
 data class SearchHistoryEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val query: String,

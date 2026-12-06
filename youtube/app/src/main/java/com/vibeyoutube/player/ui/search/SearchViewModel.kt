@@ -67,7 +67,7 @@ class SearchViewModel @Inject constructor(
     }
 
     fun addToHistory(query: String) {
-        videoRepository.addToHistory(query, 0) // TODO: add search history
+        viewModelScope.launch { videoRepository.addSearchHistory(query) }
     }
 
     data class SearchUiState(

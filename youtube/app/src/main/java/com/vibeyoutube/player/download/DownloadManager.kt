@@ -23,6 +23,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.io.FileOutputStream
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -53,13 +54,13 @@ class DownloadManager @Inject constructor(
 
             // Download video stream
             val videoResult = downloadStream(videoStream.url, videoFile, onProgress)
-            if (videoResult.isFailure) return@withContext videoResult
+            if (videoResult.isFailure()) return@withContext videoResult
 
             // Download audio stream if available
             var finalVideoFile = videoFile
             if (audioStream != null) {
                 val audioResult = downloadStream(audioStream.url, audioFile!!, { _, _ -> })
-                if (audioResult.isSuccess) {
+                if (audioResult.isSuccess()) {
                     // Merge video and audio (would need ffmpeg - simplified for now)
                     // For now, just use video with audio if it has audio
                     if (!videoStream.isVideoOnly) {
@@ -79,38 +80,32 @@ class DownloadManager @Inject constructor(
         outputFile: File,
         onProgress: (Long, Long) -> Unit
     ): Result<File> = withContext(ioDispatcher) {
+        var dataSource: DataSource? = null
         try {
             val dataSourceFactory = createDownloadDataSource()
-            val dataSource = dataSourceFactory.createDataSource()
-            val dataSink = dataSourceFactory.createDataSink(outputFile)
-
+            dataSource = dataSourceFactory.createDataSource()
             val request = com.google.android.exoplayer2.upstream.DataSpec(Uri.parse(url))
-            val totalBytes = dataSource.open(request).let { length ->
-                if (length == com.google.android.exoplayer2.C.LENGTH_UNSET) -1L else length
-            }
+            val openedLength = dataSource.open(request)
+            val totalBytes = if (openedLength == com.google.android.exoplayer2.C.LENGTH_UNSET.toLong()) -1L else openedLength
 
-            val buffer = ByteArray(8192)
-            var downloaded = 0L
-
-            while (true) {
-                val read = dataSource.read(buffer)
-                if (read == -1) break
-
-                dataSink.write(buffer, 0, read)
-                downloaded += read
-
-                if (totalBytes > 0) {
+            FileOutputStream(outputFile).use { output ->
+                val buffer = ByteArray(8192)
+                var downloaded = 0L
+                while (true) {
+                    val read = dataSource.read(buffer, 0, buffer.size)
+                    if (read == -1) break
+                    output.write(buffer, 0, read)
+                    downloaded += read
                     onProgress(downloaded, totalBytes)
                 }
+                output.flush()
             }
-
-            dataSink.close()
-            dataSource.close()
-
             Result.success(outputFile)
         } catch (e: Exception) {
             outputFile.delete()
             Result.failure(e)
+        } finally {
+            try { dataSource?.close() } catch (_: Exception) { }
         }
     }
 
@@ -121,7 +116,6 @@ class DownloadManager @Inject constructor(
         return CacheDataSource.Factory()
             .setCache(cache)
             .setUpstreamDataSourceFactory(upstreamFactory)
-            .setCacheReadDataSinkFactory(null)
             .setFlags(CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR or CacheDataSource.FLAG_BLOCK_ON_CACHE)
     }
 

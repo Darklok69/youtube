@@ -3,7 +3,6 @@ package com.vibeyoutube.player.data.model
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import kotlinx.serialization.Serializable
-import java.io.Serializable
 
 @Serializable
 @Entity(tableName = "videos")
@@ -37,7 +36,7 @@ data class Video(
     val isLiked: Boolean = false,
     val watchProgress: Float = 0f, // 0-1
     val lastWatchedAt: Long = 0
-) : Serializable {
+) : java.io.Serializable {
 
     fun toUiModel(): UiVideo = UiVideo(
         id = id,

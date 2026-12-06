@@ -2,7 +2,6 @@ package com.vibeyoutube.player
 
 import android.app.Application
 import android.content.Context
-import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.room.Room
 import com.google.android.exoplayer2.ExoPlayer
 import com.google.android.exoplayer2.MediaItem
@@ -85,7 +84,6 @@ class VibeYouTubeApplication : Application() {
         return CacheDataSource.Factory()
             .setCache(cache)
             .setUpstreamDataSourceFactory(defaultDataSource)
-            .setCacheReadDataSinkFactory(null)
             .setFlags(CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR or CacheDataSource.FLAG_BLOCK_ON_CACHE)
     }
 
@@ -94,15 +92,14 @@ class VibeYouTubeApplication : Application() {
         return DefaultHttpDataSource.Factory()
             .setConnectTimeoutMs(10000)
             .setReadTimeoutMs(20000)
-            .setRequestProperties(mapOf(
+            .setDefaultRequestProperties(mapOf(
                 "User-Agent" to "com.vibeyoutube.player/1.0 (Linux; Android 12)"
             ))
             .setAllowCrossProtocolRedirects(true)
     }
 
     fun createDefaultDataSource(): DefaultDataSource.Factory {
-        return DefaultDataSource.Factory(this)
-            .setHttpDataSourceFactory(createDefaultHttpDataSource())
+        return DefaultDataSource.Factory(this, createDefaultHttpDataSource())
     }
 }
 

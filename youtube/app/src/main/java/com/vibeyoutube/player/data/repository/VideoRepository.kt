@@ -11,17 +11,13 @@ import androidx.lifecycle.LiveData
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingSource
-import androidx.paging.LoadParams
-import androidx.paging.LoadResult
 import androidx.paging.PagingState
 import androidx.paging.cachedIn
-import androidx.paging.flow
 import androidx.room.RawQuery
 import androidx.sqlite.db.SimpleSQLiteQuery
 import com.vibeyoutube.player.data.api.InnerTubeClient
 import com.vibeyoutube.player.data.api.Result
-import com.vibeyoutube.player.data.db.AppDatabase
-import com.vibeyoutube.player.data.db.VideoDao
+import com.vibeyoutube.player.data.db.*
 import com.vibeyoutube.player.data.model.*
 import com.vibeyoutube.player.sponsorblock.SponsorBlockClient
 import kotlinx.coroutines.CoroutineDispatcher
@@ -35,6 +31,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.encodeToString
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -68,12 +65,12 @@ class VideoRepository @Inject constructor(
         }
 
         val playerResult = innerTubeClient.getPlayer(videoId)
-        if (playerResult.isSuccess) {
+        if (playerResult.isSuccess()) {
             val details = playerResult.getOrThrow()
 
             // Fetch sponsor segments in parallel
             val sponsorResult = sponsorBlockClient.getSegments(videoId)
-            val finalDetails = if (sponsorResult.isSuccess) {
+            val finalDetails = if (sponsorResult.isSuccess()) {
                 details.copy(comments = details.comments) // Sponsor segments handled separately
             } else {
                 details
@@ -90,8 +87,8 @@ class VideoRepository @Inject constructor(
             cacheVideoEntity(finalDetails.video)
 
             // Cache sponsor segments
-            sponsorResult.onSuccess { segments ->
-                cacheSponsorSegments(videoId, segments)
+            if (sponsorResult.isSuccess()) {
+                cacheSponsorSegments(videoId, sponsorResult.getOrThrow())
             }
 
             Result.success(finalDetails)
@@ -191,10 +188,11 @@ class VideoRepository @Inject constructor(
 
     // ==================== SEARCH ====================
 
-    suspend fun search(query: String, pageToken: String? = null): Result<SearchResult> {
-        // Add to search history
+    suspend fun search(query: String, pageToken: String? = null): Result<SearchResult> =
+        innerTubeClient.search(query, pageToken)
+
+    suspend fun addSearchHistory(query: String) = withContext(ioDispatcher) {
         searchHistoryDao.add(SearchHistoryEntity(query = query, resultCount = 0))
-        return innerTubeClient.search(query, pageToken)
     }
 
     suspend fun getSearchHistory(limit: Int = 10): List<String> = withContext(ioDispatcher) {
@@ -222,17 +220,17 @@ class VideoRepository @Inject constructor(
         PagingConfig(pageSize = 20, enablePlaceholders = false)
     ) {
         object : PagingSource<Int, UiVideo>() {
-            override suspend fun load(params: LoadParams<Int>): LoadResult<Int, UiVideo> {
+            override suspend fun load(params: PagingSource.LoadParams<Int>): PagingSource.LoadResult<Int, UiVideo> {
                 return try {
                     val page = params.key ?: 1
                     val result = innerTubeClient.search("trending", if (page > 1) "page=$page" else null).getOrThrow()
-                    LoadResult.Page(
+                    PagingSource.LoadResult.Page(
                         data = result.videos,
                         prevKey = if (page == 1) null else page - 1,
                         nextKey = if (result.videos.size < 20) null else page + 1
                     )
                 } catch (e: Exception) {
-                    LoadResult.Error(e)
+                    PagingSource.LoadResult.Error(e)
                 }
             }
 
