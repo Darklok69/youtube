@@ -60,7 +60,6 @@
             android:exported="true"
             android:launchMode="singleTop"
             android:windowSoftInputMode="adjustResize"
-            android:pictureInPictureMode="true"
             android:supportsPictureInPicture="true"
             android:resizeableActivity="true">
             <intent-filter>
