@@ -1,5 +1,9 @@
 package com.vibeyoutube.player.data.repository
 
+import com.vibeyoutube.player.data.db.LikedVideoEntity
+import com.vibeyoutube.player.data.db.SearchHistoryEntity
+import com.vibeyoutube.player.data.db.WatchLaterEntity
+
 import com.vibeyoutube.player.di.IoDispatcher
 import com.vibeyoutube.player.di.MainDispatcher
 
@@ -185,7 +189,7 @@ class VideoRepository @Inject constructor(
 
     suspend fun search(query: String, pageToken: String? = null): Result<SearchResult> {
         // Add to search history
-        searchHistoryDao.add(query, 0)
+        searchHistoryDao.add(SearchHistoryEntity(query = query, resultCount = 0))
         return innerTubeClient.search(query, pageToken)
     }
 
@@ -301,7 +305,7 @@ class VideoRepository @Inject constructor(
             watchLaterDao.remove(videoId)
             videoDao.updateWatchLater(videoId, false)
         } else {
-            watchLaterDao.add(videoId)
+            watchLaterDao.add(WatchLaterEntity(videoId = videoId))
             videoDao.updateWatchLater(videoId, true)
         }
         !isIn
@@ -325,7 +329,7 @@ class VideoRepository @Inject constructor(
             likedVideoDao.remove(videoId)
             videoDao.updateLiked(videoId, false)
         } else {
-            likedVideoDao.add(videoId)
+            likedVideoDao.add(LikedVideoEntity(videoId = videoId))
             videoDao.updateLiked(videoId, true)
         }
         !isLiked

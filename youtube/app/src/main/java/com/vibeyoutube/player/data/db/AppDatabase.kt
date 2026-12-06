@@ -269,7 +269,7 @@ interface VideoDao {
     @Query("SELECT * FROM videos WHERE isShort = 1 ORDER BY publishedAt DESC LIMIT :limit")
     suspend fun getShorts(limit: Int): List<VideoEntity>
 
-    @Query("SELECT * FROM videos WHERE isDownloaded = 1 ORDER BY downloadedAt DESC")
+    @Query("SELECT * FROM videos WHERE isDownloaded = 1 ORDER BY cachedAt DESC")
     suspend fun getDownloaded(): List<VideoEntity>
 
     @Query("SELECT * FROM videos WHERE channelId = :channelId ORDER BY publishedAt DESC LIMIT :limit")
@@ -321,7 +321,7 @@ interface HistoryDao {
 @Dao
 interface WatchLaterDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
-    suspend fun add(videoId: String)
+    suspend fun add(item: WatchLaterEntity)
 
     @Query("DELETE FROM watch_later WHERE videoId = :videoId")
     suspend fun remove(videoId: String)
@@ -339,7 +339,7 @@ interface WatchLaterDao {
 @Dao
 interface LikedVideoDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
-    suspend fun add(videoId: String)
+    suspend fun add(item: LikedVideoEntity)
 
     @Query("DELETE FROM liked_videos WHERE videoId = :videoId")
     suspend fun remove(videoId: String)
@@ -432,7 +432,7 @@ interface ChannelDao {
 @Dao
 interface SearchHistoryDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
-    suspend fun add(query: String, resultCount: Int)
+    suspend fun add(item: SearchHistoryEntity)
 
     @Query("SELECT DISTINCT query FROM search_history ORDER BY searchedAt DESC LIMIT :limit")
     suspend fun getRecent(limit: Int): List<String>
