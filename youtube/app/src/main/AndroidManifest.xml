@@ -95,12 +95,6 @@
             </intent-filter>
         </service>
 
-        <!-- Download Worker -->
-        <service
-            android:name=".download.DownloadWorker"
-            android:exported="false"
-            android:permission="android.permission.BIND_JOB_SERVICE" />
-
         <!-- SponsorBlock metadata provider -->
         <provider
             android:name=".sponsorblock.SponsorBlockProvider"

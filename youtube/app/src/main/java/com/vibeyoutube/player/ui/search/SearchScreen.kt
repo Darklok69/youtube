@@ -1,5 +1,14 @@
 package com.vibeyoutube.player.ui.search
 
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.runtime.MutableState
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.layout.ContentScale
+
 import com.vibeyoutube.player.ui.theme.Typography
 import androidx.compose.material3.MaterialTheme
 
@@ -33,7 +42,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.TextOverflow
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -112,16 +121,13 @@ fun SearchScreen(
                         onClearClick = { viewModel.clearSearch() }
                     )
                 }
-
-                item {
-                    TrendingSearchesSection(
-                        searches = uiState.trendingSearches,
-                        onSearchClick = { query ->
-                            searchText.value = query
-                            viewModel.search(query)
-                        }
-                    )
-                }
+                TrendingSearchesSection(
+                    searches = uiState.trendingSearches,
+                    onSearchClick = { query ->
+                        searchText.value = query
+                        viewModel.search(query)
+                    }
+                )
             }
         }
     }
@@ -172,7 +178,7 @@ fun SearchBar(
                 keyboardType = KeyboardType.Text,
                 imeAction = ImeAction.Search
             ),
-            keyboardActions = androidx.compose.ui.text.input.KeyboardActions(
+            keyboardActions = KeyboardActions(
                 onSearch = { onSearchClick(searchText.value.trim()) }
             )
         )

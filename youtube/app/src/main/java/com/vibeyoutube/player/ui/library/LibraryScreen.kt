@@ -1,5 +1,9 @@
 package com.vibeyoutube.player.ui.library
 
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.lazy.LazyRow
+
 import com.vibeyoutube.player.ui.theme.Typography
 import androidx.compose.material3.MaterialTheme
 
@@ -25,7 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.TextOverflow
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -96,7 +100,7 @@ fun LibraryTabRow(
         LibraryViewModel.LibraryTab.Playlists to "Playlists"
     )
 
-    androidx.foundation.lazy.LazyRow(
+    LazyRow(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 8.dp, vertical = 8.dp),

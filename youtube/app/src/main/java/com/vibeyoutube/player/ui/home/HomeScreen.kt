@@ -1,5 +1,11 @@
 package com.vibeyoutube.player.ui.home
 
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.layout.ContentScale
+
 import com.vibeyoutube.player.ui.theme.Typography
 import androidx.compose.material3.MaterialTheme
 
@@ -28,7 +34,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.TextOverflow
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -40,7 +46,7 @@ import com.vibeyoutube.player.ui.components.GlassIconButton
 import com.vibeyoutube.player.ui.components.GlassShimmer
 import com.vibeyoutube.player.ui.components.GlassSurface
 import com.vibeyoutube.player.ui.components.GlassElevation
-import com.vibeyoutube.player.ui.player.VibePlayer
+import com.vibeyoutube.player.player.VibePlayer
 import com.vibeyoutube.player.ui.theme.VibeYouTubeTheme
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
@@ -163,17 +169,18 @@ fun QuickActionsRow(
     onSubscriptionClick: () -> Unit,
     onLibraryClick: () -> Unit
 ) {
+    val actions = listOf(
+        QuickAction("Shorts", R.drawable.ic_short_video, onShortsClick, MaterialTheme.colorScheme.tertiary),
+        QuickAction("Subscriptions", R.drawable.ic_subscriptions, onSubscriptionClick, MaterialTheme.colorScheme.secondary),
+        QuickAction("Library", R.drawable.ic_library, onLibraryClick, MaterialTheme.colorScheme.primary),
+        QuickAction("History", R.drawable.ic_history, { /* history */ }, MaterialTheme.colorScheme.onSurfaceVariant),
+        QuickAction("Downloads", R.drawable.ic_download, { /* downloads */ }, MaterialTheme.colorScheme.primary)
+    )
     LazyRow(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 4.dp)
     ) {
-        items(listOf(
-            QuickAction("Shorts", R.drawable.ic_short_video, onShortsClick, MaterialTheme.colorScheme.tertiary),
-            QuickAction("Subscriptions", R.drawable.ic_subscriptions, onSubscriptionClick, MaterialTheme.colorScheme.secondary),
-            QuickAction("Library", R.drawable.ic_library, onLibraryClick, MaterialTheme.colorScheme.primary),
-            QuickAction("History", R.drawable.ic_history, { /* history */ }, MaterialTheme.colorScheme.onSurfaceVariant),
-            QuickAction("Downloads", R.drawable.ic_download, { /* downloads */ }, MaterialTheme.colorScheme.info),
-        )) { action ->
+        items(actions) { action ->
             QuickActionCard(action = action)
         }
     }
@@ -376,7 +383,7 @@ fun VideoCard(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 4.dp, bottom = 8.dp),
+                    .padding(start = 4.dp, end = 4.dp, bottom = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 Text(

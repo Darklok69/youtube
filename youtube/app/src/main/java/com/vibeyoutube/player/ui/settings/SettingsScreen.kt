@@ -1,5 +1,12 @@
 package com.vibeyoutube.player.ui.settings
 
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import com.vibeyoutube.player.ui.theme.divider
+import com.vibeyoutube.player.ui.theme.glassBorder
+
 import com.vibeyoutube.player.ui.theme.Typography
 import androidx.compose.material3.MaterialTheme
 
@@ -511,9 +518,9 @@ fun SponsorBlockCategoryChips(
     )
 
     Column(
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        androidx.foundation.lazy.LazyRow(
+        LazyRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             items(categories) { (value, label) ->

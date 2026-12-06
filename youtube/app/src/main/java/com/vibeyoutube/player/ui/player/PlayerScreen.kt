@@ -1,5 +1,10 @@
 package com.vibeyoutube.player.ui.player
 
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+
 import com.vibeyoutube.player.ui.theme.Typography
 import androidx.compose.material3.MaterialTheme
 

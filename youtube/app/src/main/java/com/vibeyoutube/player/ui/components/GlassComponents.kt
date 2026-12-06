@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -27,8 +28,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.text.input.KeyboardActions
-import androidx.compose.ui.text.input.KeyboardOptions
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.vibeyoutube.player.ui.theme.glassBorder
@@ -65,7 +66,7 @@ fun GlassSurface(
     shape: Shape = MaterialTheme.shapes.medium,
     contentColor: Color = MaterialTheme.colorScheme.onSurface,
     borderEnabled: Boolean = true,
-    content: @Composable () -> Unit
+    content: @Composable BoxScope.() -> Unit
 ) {
     val scheme = MaterialTheme.colorScheme
     Surface(
@@ -76,7 +77,7 @@ fun GlassSurface(
         shadowElevation = elevation.shadowElevation,
         border = if (borderEnabled) androidx.compose.foundation.BorderStroke(1.dp, scheme.glassBorder) else null
     ) {
-        content()
+        Box(content = content)
     }
 }
 
@@ -130,7 +131,7 @@ fun GlassIconButton(
     enabled: Boolean = true,
     elevation: GlassElevation = GlassElevation.Level1,
     shape: Shape = MaterialTheme.shapes.medium,
-    content: @Composable () -> Unit
+    content: @Composable BoxScope.() -> Unit
 ) {
     GlassSurface(
         modifier = modifier.size(40.dp).clickable(enabled = enabled, onClick = onClick),

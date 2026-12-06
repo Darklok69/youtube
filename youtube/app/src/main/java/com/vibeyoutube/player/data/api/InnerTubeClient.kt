@@ -419,7 +419,7 @@ class InnerTubeClient @Inject constructor(
             subscriberCount = c.optJSONObject("subscriberCountText")?.optJSONArray("runs")?.optJSONObject(0)?.optString("text")?.let { parseSubscriberCount(it) } ?: 0,
             videoCount = 0,
             viewCount = 0,
-            isVerified = c.optJSONObject("ownerBadges")?.optJSONArray("runs")?.anyJSONObject { it.optJSONObject("metadata")?.optJSONObject("badgeRenderer")?.optString("style", "").contains("VERIFIED") } ?: false
+            isVerified = c.optJSONObject("ownerBadges")?.optJSONArray("runs")?.anyJSONObject { it.optJSONObject("metadata")?.optJSONObject("badgeRenderer")?.optString("style").orEmpty().contains("VERIFIED") } ?: false
         )
     }
 
