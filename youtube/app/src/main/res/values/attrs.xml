@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <attr name="glassSurface" format="color" />
+    <attr name="glassSurfaceVariant" format="color" />
+    <attr name="glassBorder" format="color" />
+    <attr name="glassHighlight" format="color" />
+    <attr name="glassShadow" format="color" />
+</resources>
