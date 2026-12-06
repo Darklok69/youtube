@@ -87,7 +87,7 @@ fun GlassCard(
     shape: Shape = MaterialTheme.shapes.medium,
     onClick: (() -> Unit)? = null,
     enabled: Boolean = true,
-    content: @Composable () -> Unit
+    content: @Composable BoxScope.() -> Unit
 ) {
     GlassSurface(
         modifier = if (onClick != null) modifier.clickable(enabled = enabled, onClick = onClick) else modifier,
