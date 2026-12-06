@@ -25,6 +25,9 @@ import com.vibeyoutube.player.data.db.VideoDao
 import com.vibeyoutube.player.data.model.*
 import com.vibeyoutube.player.sponsorblock.SponsorBlockClient
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -51,6 +54,7 @@ class VideoRepository @Inject constructor(
     private val downloadDao = database.downloadDao()
     private val sponsorSegmentDao = database.sponsorSegmentDao()
     private val searchHistoryDao = database.searchHistoryDao()
+    private val pagingScope = CoroutineScope(SupervisorJob() + mainDispatcher)
 
     // Cache for video details
     private val videoDetailsCache = mutableMapOf<String, VideoDetails>()
@@ -214,7 +218,7 @@ class VideoRepository @Inject constructor(
         }
     }
 
-    fun getTrendingPaged(): androidx.paging.Flow<androidx.paging.PagingData<UiVideo>> = Pager(
+    fun getTrendingPaged(): Flow<androidx.paging.PagingData<UiVideo>> = Pager(
         PagingConfig(pageSize = 20, enablePlaceholders = false)
     ) {
         object : PagingSource<Int, UiVideo>() {
@@ -236,9 +240,9 @@ class VideoRepository @Inject constructor(
                 return state.anchorPosition?.let { state.closestPageToPosition(it)?.prevKey?.plus(1) }
             }
         }
-    }.flow.cachedIn(mainDispatcher.asCoroutineScope())
+    }.flow.cachedIn(pagingScope)
 
-    fun getShortsPaged(): androidx.paging.Flow<androidx.paging.PagingData<UiVideo>> = Pager(
+    fun getShortsPaged(): Flow<androidx.paging.PagingData<UiVideo>> = Pager(
         PagingConfig(pageSize = 20, enablePlaceholders = false)
     ) {
         object : PagingSource<Int, UiVideo>() {
@@ -261,7 +265,7 @@ class VideoRepository @Inject constructor(
                 return state.anchorPosition?.let { state.closestPageToPosition(it)?.prevKey?.plus(1) }
             }
         }
-    }.flow.cachedIn(mainDispatcher.asCoroutineScope())
+    }.flow.cachedIn(pagingScope)
 
     suspend fun getTrending(limit: Int = 20): Result<List<UiVideo>> = withContext(ioDispatcher) {
         innerTubeClient.search("trending", null).map { it.videos.take(limit) }
@@ -283,11 +287,11 @@ class VideoRepository @Inject constructor(
         videoDao.updateWatchProgress(videoId, progress, System.currentTimeMillis())
     }
 
-    fun getHistoryPaged(): androidx.paging.Flow<androidx.paging.PagingData<com.vibeyoutube.player.data.db.HistoryEntity>> = Pager(
+    fun getHistoryPaged(): Flow<androidx.paging.PagingData<com.vibeyoutube.player.data.db.HistoryEntity>> = Pager(
         PagingConfig(pageSize = 20, enablePlaceholders = false)
     ) {
-        videoDao.getAllPaged(SimpleSQLiteQuery("SELECT * FROM history ORDER BY watchedAt DESC"))
-    }.flow.cachedIn(mainDispatcher.asCoroutineScope())
+        historyDao.getAllPaged(SimpleSQLiteQuery("SELECT * FROM history ORDER BY watchedAt DESC"))
+    }.flow.cachedIn(pagingScope)
 
     suspend fun removeFromHistory(videoId: String) = withContext(ioDispatcher) {
         historyDao.removeFromHistory(videoId)
@@ -311,11 +315,11 @@ class VideoRepository @Inject constructor(
         !isIn
     }
 
-    fun getWatchLaterPaged(): androidx.paging.Flow<androidx.paging.PagingData<com.vibeyoutube.player.data.db.WatchLaterEntity>> = Pager(
+    fun getWatchLaterPaged(): Flow<androidx.paging.PagingData<com.vibeyoutube.player.data.db.WatchLaterEntity>> = Pager(
         PagingConfig(pageSize = 20, enablePlaceholders = false)
     ) {
         watchLaterDao.getAllPaged(SimpleSQLiteQuery("SELECT * FROM watch_later ORDER BY addedAt DESC"))
-    }.flow.cachedIn(mainDispatcher.asCoroutineScope())
+    }.flow.cachedIn(pagingScope)
 
     suspend fun isInWatchLater(videoId: String): Boolean = withContext(ioDispatcher) {
         watchLaterDao.isInWatchLater(videoId)
@@ -335,11 +339,11 @@ class VideoRepository @Inject constructor(
         !isLiked
     }
 
-    fun getLikedPaged(): androidx.paging.Flow<androidx.paging.PagingData<com.vibeyoutube.player.data.db.LikedVideoEntity>> = Pager(
+    fun getLikedPaged(): Flow<androidx.paging.PagingData<com.vibeyoutube.player.data.db.LikedVideoEntity>> = Pager(
         PagingConfig(pageSize = 20, enablePlaceholders = false)
     ) {
         likedVideoDao.getAllPaged(SimpleSQLiteQuery("SELECT * FROM liked_videos ORDER BY likedAt DESC"))
-    }.flow.cachedIn(mainDispatcher.asCoroutineScope())
+    }.flow.cachedIn(pagingScope)
 
     suspend fun isLiked(videoId: String): Boolean = withContext(ioDispatcher) {
         likedVideoDao.isLiked(videoId)
@@ -374,23 +378,25 @@ class VideoRepository @Inject constructor(
     suspend fun updateDownloadProgress(videoId: String, status: Int, bytes: Long, error: String? = null) = withContext(ioDispatcher) {
         downloadDao.updateProgress(videoId, status, bytes, error)
         if (status == com.vibeyoutube.player.data.db.DownloadEntity.STATUS_COMPLETED) {
-            videoDao.updateDownloadStatus(videoId, true, downloadDao.getByVideoId(videoId)?.filePath, quality)
+            downloadDao.getByVideoId(videoId)?.let { download ->
+                videoDao.updateDownloadStatus(videoId, true, download.filePath, download.quality)
+            }
         }
     }
 
-    fun getActiveDownloads(): List<com.vibeyoutube.player.data.db.DownloadEntity> = withContext(ioDispatcher) {
+    suspend fun getActiveDownloads(): List<com.vibeyoutube.player.data.db.DownloadEntity> = withContext(ioDispatcher) {
         downloadDao.getActive()
     }
 
-    fun getCompletedDownloads(): List<com.vibeyoutube.player.data.db.DownloadEntity> = withContext(ioDispatcher) {
+    suspend fun getCompletedDownloads(): List<com.vibeyoutube.player.data.db.DownloadEntity> = withContext(ioDispatcher) {
         downloadDao.getCompleted()
     }
 
-    fun getAllDownloadsPaged(): androidx.paging.Flow<androidx.paging.PagingData<com.vibeyoutube.player.data.db.DownloadEntity>> = Pager(
+    fun getAllDownloadsPaged(): Flow<androidx.paging.PagingData<com.vibeyoutube.player.data.db.DownloadEntity>> = Pager(
         PagingConfig(pageSize = 20, enablePlaceholders = false)
     ) {
         downloadDao.getAllPaged(SimpleSQLiteQuery("SELECT * FROM downloads ORDER BY downloadedAt DESC"))
-    }.flow.cachedIn(mainDispatcher.asCoroutineScope())
+    }.flow.cachedIn(pagingScope)
 
     suspend fun deleteDownload(videoId: String, deleteFile: Boolean = true) = withContext(ioDispatcher) {
         val download = downloadDao.getByVideoId(videoId)

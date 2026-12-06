@@ -44,7 +44,7 @@ fun LibraryScreen(
 ) {
     val viewModel: LibraryViewModel = viewModel()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val selectedTab = remember { mutableStateOf(viewModel.uiState.selectedTab) }
+    val selectedTab = remember { mutableStateOf(uiState.selectedTab) }
 
     Column(modifier = modifier.fillMaxSize()) {
         // Header

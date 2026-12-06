@@ -2,8 +2,6 @@ package com.vibeyoutube.player.ui.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.paging.Pager
-import androidx.paging.PagingConfig
 import androidx.paging.cachedIn
 import com.vibeyoutube.player.data.model.UiVideo
 import com.vibeyoutube.player.data.repository.VideoRepository
@@ -22,13 +20,9 @@ class HomeViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(HomeUiState())
     val uiState: StateFlow<HomeUiState> = _uiState
 
-    private val _trendingPager = Pager(PagingConfig(pageSize = 20)) {
-        videoRepository.getTrendingPaged()
-    }.flow.cachedIn(viewModelScope)
+    private val _trendingPager = videoRepository.getTrendingPaged().cachedIn(viewModelScope)
 
-    private val _shortsPager = Pager(PagingConfig(pageSize = 20)) {
-        videoRepository.getShortsPaged()
-    }.flow.cachedIn(viewModelScope)
+    private val _shortsPager = videoRepository.getShortsPaged().cachedIn(viewModelScope)
 
     val trendingFlow = _trendingPager
     val shortsFlow = _shortsPager

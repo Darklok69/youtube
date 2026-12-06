@@ -2,8 +2,6 @@ package com.vibeyoutube.player.ui.library
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.paging.Pager
-import androidx.paging.PagingConfig
 import androidx.paging.cachedIn
 import com.vibeyoutube.player.data.model.UiVideo
 import com.vibeyoutube.player.data.repository.VideoRepository
@@ -22,24 +20,16 @@ class LibraryViewModel @Inject constructor(
     val uiState: StateFlow<LibraryUiState> = _uiState
 
     // History
-    val historyFlow = Pager(PagingConfig(pageSize = 20)) {
-        videoRepository.getHistoryPaged()
-    }.flow.cachedIn(viewModelScope)
+    val historyFlow = videoRepository.getHistoryPaged().cachedIn(viewModelScope)
 
     // Watch Later
-    val watchLaterFlow = Pager(PagingConfig(pageSize = 20)) {
-        videoRepository.getWatchLaterPaged()
-    }.flow.cachedIn(viewModelScope)
+    val watchLaterFlow = videoRepository.getWatchLaterPaged().cachedIn(viewModelScope)
 
     // Liked Videos
-    val likedFlow = Pager(PagingConfig(pageSize = 20)) {
-        videoRepository.getLikedPaged()
-    }.flow.cachedIn(viewModelScope)
+    val likedFlow = videoRepository.getLikedPaged().cachedIn(viewModelScope)
 
     // Downloads
-    val downloadsFlow = Pager(PagingConfig(pageSize = 20)) {
-        videoRepository.getAllDownloadsPaged()
-    }.flow.cachedIn(viewModelScope)
+    val downloadsFlow = videoRepository.getAllDownloadsPaged().cachedIn(viewModelScope)
 
     fun refreshAll() {
         // Triggers refresh of all paging sources

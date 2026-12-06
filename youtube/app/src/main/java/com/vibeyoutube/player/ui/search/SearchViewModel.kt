@@ -4,6 +4,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
+import androidx.paging.LoadParams
+import androidx.paging.LoadResult
+import androidx.paging.PagingState
 import androidx.paging.cachedIn
 import com.vibeyoutube.player.data.model.SearchResult
 import com.vibeyoutube.player.data.model.UiVideo

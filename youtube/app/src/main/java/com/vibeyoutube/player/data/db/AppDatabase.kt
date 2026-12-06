@@ -316,6 +316,9 @@ interface HistoryDao {
 
     @Query("DELETE FROM history")
     suspend fun clearAll()
+
+    @RawQuery(observedEntities = [HistoryEntity::class])
+    fun getAllPaged(query: androidx.sqlite.db.SimpleSQLiteQuery): androidx.paging.PagingSource<Int, HistoryEntity>
 }
 
 @Dao
