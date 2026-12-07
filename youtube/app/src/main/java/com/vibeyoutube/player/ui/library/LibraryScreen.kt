@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+
 package com.vibeyoutube.player.ui.library
 
 import androidx.compose.foundation.combinedClickable

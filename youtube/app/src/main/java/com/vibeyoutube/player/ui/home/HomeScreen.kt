@@ -1,3 +1,6 @@
+@file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+
+import androidx.compose.ui.draw.clip
 package com.vibeyoutube.player.ui.home
 
 import androidx.compose.foundation.combinedClickable
@@ -493,7 +496,7 @@ fun ShortCard(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 4.dp, bottom = 8.dp),
+                    .padding(start = 4.dp, end = 4.dp, bottom = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 Text(

@@ -1,3 +1,7 @@
+@file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.layout.aspectRatio
 package com.vibeyoutube.player.ui.search
 
 import androidx.compose.foundation.combinedClickable
@@ -451,8 +455,8 @@ fun SearchResultSkeleton() {
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 GlassShimmer(modifier = Modifier.fillMaxWidth().height(20.dp))
-                GlassShimmer(modifier = Modifier.fillMaxWidth().width(0.7f).height(14.dp))
-                GlassShimmer(modifier = Modifier.fillMaxWidth().width(0.5f).height(14.dp))
+                GlassShimmer(modifier = Modifier.fillMaxWidth(0.7f).height(14.dp))
+                GlassShimmer(modifier = Modifier.fillMaxWidth(0.5f).height(14.dp))
             }
         }
     }
