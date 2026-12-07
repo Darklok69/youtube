@@ -213,7 +213,7 @@ class VideoRepository @Inject constructor(
 
     suspend fun getHomeFeed(): Result<List<UiVideo>> = withContext(ioDispatcher) {
         // Try to get trending/popular videos
-        innerTubeClient.search("", null).map { result ->
+        innerTubeClient.search("trending videos", null).map { result ->
             result.videos.take(20)
         }
     }

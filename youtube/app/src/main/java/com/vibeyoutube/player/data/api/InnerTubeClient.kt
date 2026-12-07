@@ -313,53 +313,74 @@ class InnerTubeClient @Inject constructor(
     }
 
     private fun parseSearchResponse(json: JSONObject): SearchResult {
-        val videos = mutableListOf<UiVideo>()
-        val channels = mutableListOf<Channel>()
-        val playlists = mutableListOf<Playlist>()
+        val videos = linkedMapOf<String, UiVideo>()
+        val channels = linkedMapOf<String, Channel>()
+        val playlists = linkedMapOf<String, Playlist>()
 
-        fun walk(o: JSONObject) {
-            if (o.has("videoRenderer")) {
-                val v = o.getJSONObject("videoRenderer")
-                val id = v.optString("videoId")
-                if (id.isNotEmpty()) {
-                    videos.add(parseVideoRenderer(v))
-                }
-            } else if (o.has("channelRenderer")) {
-                val c = o.getJSONObject("channelRenderer")
-                channels.add(parseChannelRenderer(c))
-            } else if (o.has("playlistRenderer")) {
-                val p = o.getJSONObject("playlistRenderer")
-                playlists.add(parsePlaylistRenderer(p))
-            } else if (o.has("itemSectionRenderer")) {
-                o.optJSONArray("contents")?.let { arr ->
-                    for (i in 0 until arr.length()) walk(arr.getJSONObject(i))
-                }
-            } else if (o.has("continuationItemRenderer")) {
-                // continuation handled at top level
-            }
+        fun walk(node: Any?) {
+            when (node) {
+                is JSONObject -> {
+                    node.optJSONObject("videoRenderer")?.let { renderer ->
+                        val id = renderer.optString("videoId")
+                        if (id.isNotBlank() && !videos.containsKey(id)) {
+                            videos[id] = parseVideoRenderer(renderer)
+                        }
+                    }
+                    node.optJSONObject("channelRenderer")?.let { renderer ->
+                        val channel = parseChannelRenderer(renderer)
+                        if (channel.id.isNotBlank()) channels.putIfAbsent(channel.id, channel)
+                    }
+                    node.optJSONObject("playlistRenderer")?.let { renderer ->
+                        val playlist = parsePlaylistRenderer(renderer)
+                        if (playlist.id.isNotBlank()) playlists.putIfAbsent(playlist.id, playlist)
+                    }
 
-            // Recursively walk all keys
-            val keys = o.keys()
-            while (keys.hasNext()) {
-                val key = keys.next()
-                val value = o.opt(key)
-                if (value is JSONObject) walk(value)
+                    val keys = node.keys()
+                    while (keys.hasNext()) {
+                        walk(node.opt(keys.next()))
+                    }
+                }
+                is JSONArray -> {
+                    for (index in 0 until node.length()) {
+                        walk(node.opt(index))
+                    }
+                }
             }
         }
 
         walk(json)
 
-        val continuationToken = json
-            .optJSONArray("contents")?.getJSONObject(0)
-            ?.optJSONObject("itemSectionRenderer")?.optJSONArray("contents")?.let { arr -> arr.optJSONObject(arr.length() - 1) }
-            ?.optJSONObject("continuationItemRenderer")?.optJSONObject("continuationEndpoint")?.optJSONObject("continuationCommand")?.optString("token")
+        fun findContinuation(node: Any?): String? {
+            return when (node) {
+                is JSONObject -> {
+                    node.optJSONObject("continuationCommand")?.optString("token")?.takeIf { it.isNotBlank() }
+                        ?: run {
+                            val keys = node.keys()
+                            var found: String? = null
+                            while (keys.hasNext() && found == null) {
+                                found = findContinuation(node.opt(keys.next()))
+                            }
+                            found
+                        }
+                }
+                is JSONArray -> {
+                    var found: String? = null
+                    for (index in 0 until node.length()) {
+                        if (found != null) break
+                        found = findContinuation(node.opt(index))
+                    }
+                    found
+                }
+                else -> null
+            }
+        }
 
         return SearchResult(
-            videos = videos,
-            channels = channels,
-            playlists = playlists,
-            continuationToken = continuationToken,
-            estimatedResults = json.optJSONObject("estimatedResults")?.optString("")?.toLong() ?: videos.size.toLong()
+            videos = videos.values.toList(),
+            channels = channels.values.toList(),
+            playlists = playlists.values.toList(),
+            continuationToken = findContinuation(json),
+            estimatedResults = videos.size.toLong()
         )
     }
 

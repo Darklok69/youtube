@@ -69,66 +69,98 @@ import kotlinx.coroutines.launch
 fun SearchScreen(
     modifier: Modifier = Modifier,
     onVideoClick: (UiVideo) -> Unit,
-    onBackClick: () -> Unit
+    onBackClick: () -> Unit,
+    initialQuery: String? = null
 ) {
     val viewModel: SearchViewModel = hiltViewModel()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val searchText = remember { mutableStateOf("") }
     val focusRequester = remember { FocusRequester() }
 
-    val recentSearches by remember { mutableStateOf(viewModel.uiState.value.recentSearches) }
+    androidx.compose.runtime.LaunchedEffect(initialQuery) {
+        val query = initialQuery?.trim()?.takeIf { it.isNotBlank() } ?: return@LaunchedEffect
+        searchText.value = query
+        viewModel.search(query)
+        viewModel.addToHistory(query)
+    }
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
         contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(24.dp)
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        // Search bar
         item {
             SearchBar(
                 searchText = searchText,
                 focusRequester = focusRequester,
                 onSearchClick = { query ->
-                    viewModel.search(query)
-                    viewModel.addToHistory(query)
+                    if (query.isNotBlank()) {
+                        viewModel.search(query)
+                        viewModel.addToHistory(query)
+                    }
                 },
                 onClearClick = { viewModel.clearSearch() },
                 onBackClick = onBackClick
             )
         }
 
-        // Search results
         if (uiState.showResults) {
-            item {
-                if (uiState.isLoading) {
-                    SearchResultsSkeleton()
-                } else if (uiState.videos.isEmpty() && searchText.value.isNotBlank()) {
-                    EmptySearchState(query = searchText.value)
-                } else {
-                    SearchResultsList(
-                        videos = uiState.videos,
-                        onVideoClick = onVideoClick
-                    )
+            when {
+                uiState.isLoading -> items(4) { SearchResultSkeleton() }
+                uiState.error != null -> item {
+                    GlassSurface(
+                        modifier = Modifier.fillMaxWidth(),
+                        elevation = GlassElevation.Level1
+                    ) {
+                        Column(
+                            modifier = Modifier.fillMaxWidth().padding(20.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Text("Search couldn't load", style = Typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                            Text(uiState.error ?: "Try again.", style = Typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            com.vibeyoutube.player.ui.components.GlassButton(
+                                onClick = { viewModel.search(uiState.query) }
+                            ) { Text("Retry") }
+                        }
+                    }
+                }
+                uiState.videos.isEmpty() -> item { EmptySearchState(query = uiState.query) }
+                else -> {
+                    item {
+                        Text(
+                            text = "${uiState.videos.size} results",
+                            style = Typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    items(uiState.videos, key = { it.id }) { video ->
+                        SearchResultCard(video = video, onClick = { onVideoClick(video) })
+                    }
                 }
             }
         } else {
-            // Search suggestions / history
-            item {
-                if (recentSearches.isNotEmpty()) {
+            if (uiState.recentSearches.isNotEmpty()) {
+                item {
                     RecentSearchesSection(
-                        searches = recentSearches,
+                        searches = uiState.recentSearches,
                         onSearchClick = { query ->
                             searchText.value = query
                             viewModel.search(query)
                         },
-                        onClearClick = { viewModel.clearSearch() }
+                        onClearClick = {
+                            viewModel.clearSearch()
+                            searchText.value = ""
+                        }
                     )
                 }
+            }
+            item {
                 TrendingSearchesSection(
                     searches = uiState.trendingSearches,
                     onSearchClick = { query ->
                         searchText.value = query
                         viewModel.search(query)
+                        viewModel.addToHistory(query)
                     }
                 )
             }
@@ -172,7 +204,7 @@ fun SearchBar(
             },
             trailingIcon = {
                 if (searchText.value.isNotBlank()) {
-                    GlassIconButton(onClick = { searchText.value = "" }) {
+                    GlassIconButton(onClick = { searchText.value = ""; onClearClick() }) {
                         Icon(painterResource(id = R.drawable.ic_close), contentDescription = "Clear", tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
@@ -185,6 +217,10 @@ fun SearchBar(
                 onSearch = { onSearchClick(searchText.value.trim()) }
             )
         )
+
+        GlassIconButton(onClick = { onSearchClick(searchText.value.trim()) }) {
+            Icon(painterResource(id = R.drawable.ic_search), contentDescription = "Run search", tint = MaterialTheme.colorScheme.primary)
+        }
     }
 }
 
@@ -193,20 +229,14 @@ fun SearchResultsList(
     videos: List<UiVideo>,
     onVideoClick: (UiVideo) -> Unit
 ) {
-    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
             text = "${videos.size} results",
             style = Typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-
-        androidx.compose.foundation.lazy.LazyColumn(
-            modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            items(videos) { video ->
-                SearchResultCard(video = video, onClick = { onVideoClick(video) })
-            }
+        videos.forEach { video ->
+            SearchResultCard(video = video, onClick = { onVideoClick(video) })
         }
     }
 }
@@ -236,8 +266,8 @@ fun SearchResultCard(
                     .clip(MaterialTheme.shapes.small),
                 contentAlignment = Alignment.Center
             ) {
-                androidx.compose.foundation.Image(
-                    painter = androidx.compose.ui.res.painterResource(id = R.drawable.ic_video_placeholder),
+                coil.compose.AsyncImage(
+                    model = video.thumbnailUrl,
                     contentDescription = video.title,
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize()
@@ -324,43 +354,40 @@ fun RecentSearchesSection(
 ) {
     Column(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
         ) {
             Text("Recent searches", style = Typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
-            GlassIconButton(onClick = onClearClick) {
-                Text("Clear all", style = Typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-            }
+            Text(
+                text = "Clear all",
+                style = Typography.labelMedium,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.combinedClickable(onClick = onClearClick, onLongClick = null).padding(8.dp)
+            )
         }
-
-        LazyColumn(
-            modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            items(searches) { query ->
-                GlassSurface(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(12.dp)
-                        .combinedClickable(onClick = { onSearchClick(query) }, onLongClick = null),
-                    elevation = GlassElevation.Level1,
-                    shape = MaterialTheme.shapes.medium
+        searches.take(10).forEach { query ->
+            GlassSurface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .combinedClickable(onClick = { onSearchClick(query) }, onLongClick = null),
+                elevation = GlassElevation.Level1,
+                shape = MaterialTheme.shapes.medium
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(14.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(12.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(painterResource(id = R.drawable.ic_history), contentDescription = "History", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
-                            androidx.compose.foundation.layout.Spacer(modifier = Modifier.width(12.dp))
-                            Text(query, style = Typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
-                        }
-                        Icon(painterResource(id = R.drawable.ic_close), contentDescription = "Remove", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(painterResource(id = R.drawable.ic_history), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
+                        androidx.compose.foundation.layout.Spacer(modifier = Modifier.width(12.dp))
+                        Text(query, style = Typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
                     }
+                    Icon(painterResource(id = R.drawable.ic_chevron_right), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
