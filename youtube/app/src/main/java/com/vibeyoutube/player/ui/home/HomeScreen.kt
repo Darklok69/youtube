@@ -1,8 +1,7 @@
 @file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
-
-import androidx.compose.ui.draw.clip
 package com.vibeyoutube.player.ui.home
 
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.aspectRatio
