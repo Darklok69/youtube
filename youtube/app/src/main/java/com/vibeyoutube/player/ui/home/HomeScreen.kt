@@ -60,8 +60,9 @@ fun HomeScreen(
     onVideoClick: (UiVideo) -> Unit,
     onSearchClick: () -> Unit,
     onShortsClick: () -> Unit,
-    onSubscriptionClick: () -> Unit,
-    onLibraryClick: () -> Unit
+    onLibraryClick: () -> Unit,
+    onCategoryClick: (String) -> Unit,
+    onSettingsClick: () -> Unit
 ) {
     val viewModel: HomeViewModel = hiltViewModel()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -73,15 +74,15 @@ fun HomeScreen(
     ) {
         // Header
         item {
-            HomeHeader(onSearchClick = onSearchClick)
+            HomeHeader(onSearchClick = onSearchClick, onSettingsClick = onSettingsClick)
         }
 
         // Quick actions
         item {
             QuickActionsRow(
                 onShortsClick = onShortsClick,
-                onSubscriptionClick = onSubscriptionClick,
-                onLibraryClick = onLibraryClick
+                onLibraryClick = onLibraryClick,
+                onCategoryClick = onCategoryClick
             )
         }
 
@@ -91,7 +92,7 @@ fun HomeScreen(
                 title = "Trending",
                 videos = uiState.trendingVideos,
                 onVideoClick = onVideoClick,
-                showMoreAction = { /* navigate to trending */ }
+                showMoreAction = { onCategoryClick("trending videos") }
             )
         }
 
@@ -110,7 +111,7 @@ fun HomeScreen(
             CategoryRow(
                 title = "Music",
                 iconRes = R.drawable.ic_music_note,
-                onClick = { /* navigate to music */ }
+                onClick = { onCategoryClick("music videos") }
             )
         }
 
@@ -118,7 +119,7 @@ fun HomeScreen(
             CategoryRow(
                 title = "Gaming",
                 iconRes = R.drawable.ic_videogame_asset,
-                onClick = { /* navigate to gaming */ }
+                onClick = { onCategoryClick("gaming videos") }
             )
         }
 
@@ -126,7 +127,7 @@ fun HomeScreen(
             CategoryRow(
                 title = "Learning",
                 iconRes = R.drawable.ic_school,
-                onClick = { /* navigate to learning */ }
+                onClick = { onCategoryClick("learning videos") }
             )
         }
 
@@ -136,29 +137,31 @@ fun HomeScreen(
                 title = "Live now",
                 videos = uiState.trendingVideos.filter { it.isLive }.take(10),
                 onVideoClick = onVideoClick,
-                showMoreAction = { /* navigate to live */ }
+                showMoreAction = { onCategoryClick("live videos") }
             )
         }
     }
 }
 
 @Composable
-fun HomeHeader(onSearchClick: () -> Unit) {
+fun HomeHeader(
+    onSearchClick: () -> Unit,
+    onSettingsClick: () -> Unit
+) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Column {
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text("VibeYouTube", style = Typography.headlineMedium, color = MaterialTheme.colorScheme.onSurface)
-            Text("Liquid Glass Experience", style = Typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("Your videos, in a calmer space", style = Typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            GlassIconButton(onClick = { /* notifications */ }) {
-                Icon(painterResource(id = R.drawable.ic_notifications), contentDescription = "Notifications", tint = MaterialTheme.colorScheme.onSurface)
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            GlassIconButton(onClick = onSearchClick, elevation = GlassElevation.Level2) {
+                Icon(painterResource(id = R.drawable.ic_search), contentDescription = "Search", tint = MaterialTheme.colorScheme.onSurface)
             }
-            GlassIconButton(onClick = { /* settings */ }) {
+            GlassIconButton(onClick = onSettingsClick, elevation = GlassElevation.Level2) {
                 Icon(painterResource(id = R.drawable.ic_settings), contentDescription = "Settings", tint = MaterialTheme.colorScheme.onSurface)
             }
         }
@@ -168,15 +171,15 @@ fun HomeHeader(onSearchClick: () -> Unit) {
 @Composable
 fun QuickActionsRow(
     onShortsClick: () -> Unit,
-    onSubscriptionClick: () -> Unit,
-    onLibraryClick: () -> Unit
+    onLibraryClick: () -> Unit,
+    onCategoryClick: (String) -> Unit
 ) {
     val actions = listOf(
         QuickAction("Shorts", R.drawable.ic_short_video, onShortsClick, MaterialTheme.colorScheme.tertiary),
-        QuickAction("Subscriptions", R.drawable.ic_subscriptions, onSubscriptionClick, MaterialTheme.colorScheme.secondary),
-        QuickAction("Library", R.drawable.ic_library, onLibraryClick, MaterialTheme.colorScheme.primary),
-        QuickAction("History", R.drawable.ic_history, { /* history */ }, MaterialTheme.colorScheme.onSurfaceVariant),
-        QuickAction("Downloads", R.drawable.ic_download, { /* downloads */ }, MaterialTheme.colorScheme.primary)
+        QuickAction("Music", R.drawable.ic_music_note, { onCategoryClick("music videos") }, MaterialTheme.colorScheme.secondary),
+        QuickAction("Gaming", R.drawable.ic_videogame_asset, { onCategoryClick("gaming videos") }, MaterialTheme.colorScheme.primary),
+        QuickAction("Learning", R.drawable.ic_school, { onCategoryClick("learning videos") }, MaterialTheme.colorScheme.onSurfaceVariant),
+        QuickAction("Library", R.drawable.ic_library, onLibraryClick, MaterialTheme.colorScheme.primary)
     )
     LazyRow(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -298,8 +301,8 @@ fun VideoCard(
                     .clip(MaterialTheme.shapes.medium),
                 contentAlignment = Alignment.Center
             ) {
-                androidx.compose.foundation.Image(
-                    painter = androidx.compose.ui.res.painterResource(id = R.drawable.ic_video_placeholder),
+                coil.compose.AsyncImage(
+                    model = video.thumbnailUrl,
                     contentDescription = video.title,
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize()

@@ -9,6 +9,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
@@ -17,6 +18,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -42,8 +46,18 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             VibeYouTubeTheme {
-                MaterialTheme {
-                    Surface(modifier = Modifier.fillMaxSize()) {
+                val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+                val backdrop = if (isDark) {
+                    Brush.linearGradient(
+                        listOf(Color(0xFF080B18), Color(0xFF17152F), Color(0xFF0A2029))
+                    )
+                } else {
+                    Brush.linearGradient(
+                        listOf(Color(0xFFE9EDFA), Color(0xFFF4ECFC), Color(0xFFE5F5F2))
+                    )
+                }
+                Surface(modifier = Modifier.fillMaxSize(), color = Color.Transparent) {
+                    Box(modifier = Modifier.fillMaxSize().background(backdrop)) {
                         MainNavHost()
                     }
                 }
@@ -99,11 +113,18 @@ fun MainNavHost() {
                         currentTab.value = NavTab.SEARCH
                         navController.navigate(NavTab.SEARCH.route)
                     },
-                    onShortsClick = { },
-                    onSubscriptionClick = { },
+                    onShortsClick = { navController.navigate("search/${Uri.encode("shorts")}") },
                     onLibraryClick = {
                         currentTab.value = NavTab.LIBRARY
                         navController.navigate(NavTab.LIBRARY.route)
+                    },
+                    onCategoryClick = { query ->
+                        currentTab.value = NavTab.SEARCH
+                        navController.navigate("search/${Uri.encode(query)}")
+                    },
+                    onSettingsClick = {
+                        currentTab.value = NavTab.SETTINGS
+                        navController.navigate(NavTab.SETTINGS.route)
                     }
                 )
             }
@@ -115,6 +136,20 @@ fun MainNavHost() {
                         navController.navigate("${NavTab.PLAYER}/${video.id}")
                     },
                     onBackClick = { navController.popBackStack() }
+                )
+            }
+
+            composable(
+                route = "search/{query}",
+                arguments = listOf(navArgument("query") { type = NavType.StringType })
+            ) { entry ->
+                SearchScreen(
+                    modifier = Modifier.fillMaxSize(),
+                    onVideoClick = { video ->
+                        navController.navigate("${NavTab.PLAYER}/${video.id}")
+                    },
+                    onBackClick = { navController.popBackStack() },
+                    initialQuery = entry.arguments?.getString("query")
                 )
             }
 

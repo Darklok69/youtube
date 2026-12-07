@@ -103,7 +103,11 @@ fun VibeYouTubeTheme(
     MaterialTheme(
         colorScheme = scheme,
         typography = androidx.compose.material3.Typography(),
-        shapes = androidx.compose.material3.Shapes(),
+        shapes = androidx.compose.material3.Shapes(
+            small = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
+            medium = androidx.compose.foundation.shape.RoundedCornerShape(22.dp),
+            large = androidx.compose.foundation.shape.RoundedCornerShape(30.dp)
+        ),
         content = content
     )
 }

@@ -1,6 +1,10 @@
 package com.vibeyoutube.player.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.border
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -27,6 +31,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -69,15 +74,48 @@ fun GlassSurface(
     content: @Composable BoxScope.() -> Unit
 ) {
     val scheme = MaterialTheme.colorScheme
+    val isDark = scheme.background.luminance() < 0.5f
+    val glassBrush = if (isDark) {
+        Brush.linearGradient(
+            listOf(
+                Color(0xC52D3654),
+                Color(0xA62E2854),
+                Color(0x9B1C4650)
+            )
+        )
+    } else {
+        Brush.linearGradient(
+            listOf(
+                Color(0xDFFFFFFF),
+                Color(0xBFEFF3FF),
+                Color(0xA9E9F7F5)
+            )
+        )
+    }
+    val edgeBrush = Brush.linearGradient(
+        listOf(
+            Color.White.copy(alpha = if (isDark) 0.72f else 0.95f),
+            scheme.primary.copy(alpha = 0.38f),
+            scheme.secondary.copy(alpha = 0.24f),
+            Color.White.copy(alpha = 0.20f)
+        )
+    )
+
     Surface(
         modifier = modifier,
         shape = shape,
-        color = scheme.glassSurface,
+        color = Color.Transparent,
         contentColor = contentColor,
         shadowElevation = elevation.shadowElevation,
-        border = if (borderEnabled) androidx.compose.foundation.BorderStroke(1.dp, scheme.glassBorder) else null
+        border = null
     ) {
-        Box(content = content)
+        Box(
+            modifier = Modifier
+                .clip(shape)
+                .background(glassBrush, shape)
+                .then(if (borderEnabled) Modifier.border(BorderStroke(1.dp, edgeBrush), shape) else Modifier),
+            content = content
+        )
     }
 }
 
@@ -115,7 +153,7 @@ fun GlassButton(
         shape = shape,
         elevation = ButtonDefaults.buttonElevation(defaultElevation = elevation.shadowElevation),
         colors = ButtonDefaults.buttonColors(
-            containerColor = colors.containerColor,
+            containerColor = colors.containerColor.copy(alpha = 0.86f),
             contentColor = colors.contentColor,
             disabledContainerColor = colors.disabledContainerColor,
             disabledContentColor = colors.disabledContentColor
@@ -174,13 +212,25 @@ fun GlassBottomNavigation(
     modifier: Modifier = Modifier,
     content: @Composable RowScope.() -> Unit
 ) {
+    val borderBrush = Brush.linearGradient(
+        listOf(Color.White.copy(alpha = 0.62f), MaterialTheme.colorScheme.primary.copy(alpha = 0.3f), Color.White.copy(alpha = 0.2f))
+    )
     Surface(
         modifier = modifier,
-        color = MaterialTheme.colorScheme.glassSurfaceVariant,
-        shadowElevation = 6.dp
+        color = Color.Transparent,
+        shadowElevation = 8.dp,
+        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(
+                    Brush.verticalGradient(
+                        listOf(MaterialTheme.colorScheme.glassSurfaceVariant, MaterialTheme.colorScheme.glassSurface)
+                    )
+                )
+                .border(BorderStroke(1.dp, borderBrush), RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
+                .padding(horizontal = 8.dp, vertical = 7.dp),
             verticalAlignment = Alignment.CenterVertically,
             content = content
         )

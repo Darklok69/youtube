@@ -3,8 +3,6 @@ package com.vibeyoutube.player
 import android.app.Application
 import android.content.Context
 import androidx.room.Room
-import com.google.android.exoplayer2.ExoPlayer
-import com.google.android.exoplayer2.MediaItem
 import com.google.android.exoplayer2.database.DatabaseProvider
 import com.google.android.exoplayer2.database.ExoDatabaseProvider
 import com.google.android.exoplayer2.upstream.DataSource
@@ -37,35 +35,28 @@ class VibeYouTubeApplication : Application() {
             private set
     }
 
-    private lateinit var videoCache: Cache
-    private lateinit var downloadCache: Cache
     private lateinit var databaseProvider: DatabaseProvider
+
+    private val videoCache: Cache by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
+        SimpleCache(
+            cacheDir.resolve("video_cache"),
+            LeastRecentlyUsedCacheEvictor(CACHE_SIZE),
+            databaseProvider
+        )
+    }
+
+    private val downloadCache: Cache by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
+        SimpleCache(
+            cacheDir.resolve("download_cache"),
+            LeastRecentlyUsedCacheEvictor(DOWNLOAD_CACHE_SIZE),
+            databaseProvider
+        )
+    }
 
     override fun onCreate() {
         super.onCreate()
         instance = this
         initializeDatabaseProvider()
-        initializeCaches()
-        // Pre-warm ExoPlayer
-        ExoPlayer.Builder(this).build().release()
-    }
-
-    private fun initializeCaches() {
-        val cacheDir = cacheDir
-        val videoCacheDir = cacheDir.resolve("video_cache")
-        val downloadCacheDir = cacheDir.resolve("download_cache")
-
-        videoCache = SimpleCache(
-            videoCacheDir,
-            LeastRecentlyUsedCacheEvictor(CACHE_SIZE),
-            databaseProvider
-        )
-
-        downloadCache = SimpleCache(
-            downloadCacheDir,
-            LeastRecentlyUsedCacheEvictor(DOWNLOAD_CACHE_SIZE),
-            databaseProvider
-        )
     }
 
     private fun initializeDatabaseProvider() {
