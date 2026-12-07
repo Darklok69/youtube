@@ -124,4 +124,8 @@
     <!-- Placeholder -->
     <color name="placeholder_light">#FFE0E0E8</color>
     <color name="placeholder_dark">#FF3A3A3C</color>
+    <!-- Default (light theme) aliases; values-night overrides these in dark mode -->
+    <color name="ripple">@color/ripple_light</color>
+    <color name="divider">@color/divider_light</color>
+    <color name="placeholder">@color/placeholder_light</color>
 </resources>
