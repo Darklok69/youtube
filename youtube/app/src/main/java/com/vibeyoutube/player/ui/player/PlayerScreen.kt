@@ -32,7 +32,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.vibeyoutube.player.R
 import com.vibeyoutube.player.data.model.UiVideo
 import com.vibeyoutube.player.player.VibePlayer
@@ -49,7 +49,7 @@ fun PlayerScreen(
     video: UiVideo,
     onBackClick: () -> Unit
 ) {
-    val viewModel: PlayerViewModel = viewModel()
+    val viewModel: PlayerViewModel = hiltViewModel()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     // Load video on first composition

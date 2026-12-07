@@ -36,7 +36,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.vibeyoutube.player.R
 import com.vibeyoutube.player.ui.components.GlassCard
 import com.vibeyoutube.player.ui.components.GlassIconButton
@@ -52,7 +52,7 @@ import com.vibeyoutube.player.ui.theme.VibeYouTubeTheme
 fun SettingsScreen(
     modifier: Modifier = Modifier
 ) {
-    val viewModel: SettingsViewModel = viewModel()
+    val viewModel: SettingsViewModel = hiltViewModel()
     val settings by viewModel.settings.collectAsStateWithLifecycle()
 
     LazyColumn(

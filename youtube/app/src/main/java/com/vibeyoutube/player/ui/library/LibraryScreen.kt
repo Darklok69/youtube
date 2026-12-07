@@ -34,7 +34,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.vibeyoutube.player.R
 import com.vibeyoutube.player.data.model.UiVideo
 import com.vibeyoutube.player.ui.components.GlassCard
@@ -51,7 +51,7 @@ fun LibraryScreen(
     modifier: Modifier = Modifier,
     onVideoClick: (UiVideo) -> Unit
 ) {
-    val viewModel: LibraryViewModel = viewModel()
+    val viewModel: LibraryViewModel = hiltViewModel()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val selectedTab = remember { mutableStateOf(uiState.selectedTab) }
 

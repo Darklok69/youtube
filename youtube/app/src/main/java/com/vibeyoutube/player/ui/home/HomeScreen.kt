@@ -40,7 +40,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.vibeyoutube.player.R
 import com.vibeyoutube.player.data.model.UiVideo
 import com.vibeyoutube.player.ui.components.GlassCard
@@ -63,7 +63,7 @@ fun HomeScreen(
     onSubscriptionClick: () -> Unit,
     onLibraryClick: () -> Unit
 ) {
-    val viewModel: HomeViewModel = viewModel()
+    val viewModel: HomeViewModel = hiltViewModel()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     LazyColumn(

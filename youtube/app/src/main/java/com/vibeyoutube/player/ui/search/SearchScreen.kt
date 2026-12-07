@@ -51,7 +51,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.vibeyoutube.player.R
 import com.vibeyoutube.player.data.model.UiVideo
 import com.vibeyoutube.player.ui.components.GlassCard
@@ -71,7 +71,7 @@ fun SearchScreen(
     onVideoClick: (UiVideo) -> Unit,
     onBackClick: () -> Unit
 ) {
-    val viewModel: SearchViewModel = viewModel()
+    val viewModel: SearchViewModel = hiltViewModel()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val searchText = remember { mutableStateOf("") }
     val focusRequester = remember { FocusRequester() }
